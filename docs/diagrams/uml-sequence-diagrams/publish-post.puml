@@ -1,0 +1,33 @@
+@startuml publish-post
+' Writing a blog recap as a draft, then publishing it.
+!include ../_theme.iuml
+title Write and publish a blog post
+autonumber
+
+actor "Editor" as u
+participant "Posts editor\n(admin UI)" as ui
+participant "FastAPI\n/admin/posts" as api
+participant "post_services" as svc
+database "MySQL" as db
+participant "Public site\n/blog" as pub
+actor "Visitor" as v
+
+u -> ui : title, excerpt, Markdown body,\nauthors, tags, cover
+ui -> api : POST /admin/posts (status draft)
+api -> svc : create(data, user)
+svc -> db : unique slug from title
+svc -> db : INSERT post, post_authors, tags (create unknown tags)
+svc -> svc : compute reading_minutes
+api --> ui : 201 PostRead (draft)
+note right of pub : Drafts never appear in\npublic endpoints
+u -> ui : Publish
+ui -> api : POST /admin/posts/{id}/publish
+api -> svc : publish(id)
+svc -> db : status = published,\npublished_at = now() if empty
+api --> ui : 200
+v -> pub : open /blog
+pub -> api : GET /api/v1/posts?page=1
+api -> db : published posts, newest first
+api --> pub : 200 {items, total}
+pub --> v : post card at top of the list
+@enduml

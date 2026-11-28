@@ -1,0 +1,112 @@
+@startuml domain-model
+' Content entities and their relationships. Field-level detail: docs/data-model/README.md.
+!include ../_theme.iuml
+title Domain model: content modules
+hide empty methods
+
+enum PublishStatus {
+  draft
+  published
+}
+
+package "Organization profile" {
+  class OrganizationProfile <<singleton>> {
+    name, full_name, tagline
+    mission, about : Markdown
+    contact_email, location
+    seo_description
+  }
+  class SocialLink {
+    platform, url, sort_order
+  }
+  class TeamMember {
+    name, role
+    group : core | volunteer | faculty | advisor | alumni
+    bio, links
+    is_open_position, is_visible, sort_order
+  }
+  class Program {
+    title, slug, level
+    status_label, status_tone
+    summary, body : Markdown
+    apply_url, sort_order
+    status : PublishStatus
+  }
+}
+
+package "Events" {
+  class Event {
+    title, slug, type
+    starts_at, ends_at : UTC
+    date_label, location
+    registration_url
+    status_override
+    body : Markdown
+    status : PublishStatus
+    --
+    display_status() : upcoming | past | open | closed | cancelled
+  }
+  class EventSpeaker {
+    name, title, bio
+    link_url, sort_order
+  }
+}
+
+package "Blog" {
+  class Post {
+    title, slug, excerpt
+    body : Markdown
+    reading_minutes
+    status : PublishStatus
+    published_at
+  }
+  class Tag {
+    name, slug
+  }
+}
+
+package "Projects" {
+  class Project {
+    title, slug, summary
+    body : Markdown
+    project_status, kind
+    repo_url, paper_url, demo_url
+    is_featured
+    status : PublishStatus
+  }
+  class ProjectMember {
+    external_name, role, sort_order
+  }
+}
+
+package "Contact" {
+  class ContactMessage {
+    name, email, subject
+    category, message
+    status : new | read | replied | archived
+    internal_note, ip_hash
+  }
+}
+
+class Media {
+  key, url, content_type
+  size_bytes, width, height
+  alt_text
+}
+
+OrganizationProfile "1" *-- "0..*" SocialLink
+OrganizationProfile "0..*" --> "0..1" Media : logo
+TeamMember "0..*" --> "0..1" Media : photo
+Program "0..*" --> "0..1" Media : cover
+Event "1" *-- "0..*" EventSpeaker
+Event "0..*" --> "0..1" Program : part of
+Event "0..*" --> "0..1" Media : cover
+EventSpeaker "0..*" --> "0..1" Media : photo
+Post "0..*" -- "1..*" TeamMember : authors
+Post "0..*" -- "0..*" Tag
+Post "0..*" --> "0..1" Media : cover
+Project "1" *-- "1..*" ProjectMember
+ProjectMember "0..*" --> "0..1" TeamMember
+Project "0..*" -- "0..*" Tag
+Project "0..*" --> "0..1" Media : cover
+@enduml

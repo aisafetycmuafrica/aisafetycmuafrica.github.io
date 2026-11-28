@@ -1,0 +1,80 @@
+@startuml backend-components
+' Inside backend/app: routers, services, models and the outside systems they touch.
+!include ../_theme.iuml
+title Backend components (backend/app)
+
+package "FastAPI app (main.py)" {
+  [CORS + error handlers] as mw
+  package "routers/public" {
+    [organization, team, programs] as pubOrg
+    [events] as pubEv
+    [posts, tags] as pubBlog
+    [projects] as pubProj
+    [contact (POST)] as pubContact
+    [health] as health
+  }
+  package "routers/admin" {
+    [auth, users] as admAuth
+    [org, team, programs] as admOrg
+    [events, speakers] as admEv
+    [posts] as admBlog
+    [projects] as admProj
+    [contact inbox] as admContact
+    [media] as admMedia
+  }
+  [deps.py\nget_db, get_current_user,\nrequire_role] as deps
+  package "services" {
+    [security] as sec
+    [slug] as slug
+    [r2] as r2svc
+    [turnstile] as tssvc
+    [email] as mail
+    [<resource>_services] as res
+  }
+  package "models + schemas" {
+    [SQLAlchemy models] as models
+    [Pydantic schemas] as schemas
+  }
+  [core/db.py\nengine, Session] as db
+  [core/config.py\nsettings from env] as cfg
+}
+
+database "MySQL" as mysql
+cloud "Cloudflare R2" as r2
+cloud "Turnstile" as ts
+cloud "Resend" as resend
+
+mw --> pubOrg
+mw --> admAuth
+admAuth ..> deps
+admOrg ..> deps
+admEv ..> deps
+admBlog ..> deps
+admProj ..> deps
+admContact ..> deps
+admMedia ..> deps
+deps ..> sec
+pubOrg --> res
+pubEv --> res
+pubBlog --> res
+pubProj --> res
+pubContact --> res
+admOrg --> res
+admEv --> res
+admBlog --> res
+admProj --> res
+admContact --> res
+admMedia --> r2svc
+pubContact --> tssvc
+pubContact --> mail
+res --> slug
+res --> models
+res ..> schemas
+models --> db
+db --> mysql
+health --> db
+r2svc --> r2
+tssvc --> ts
+mail --> resend
+db ..> cfg
+@enduml

@@ -1,0 +1,67 @@
+@startuml backend-layers
+' How one module is layered, using Events. Every module follows the same shape.
+!include ../_theme.iuml
+title Backend layers: the Events module
+hide empty members
+
+package "routers/public" {
+  class PublicEventRouter <<event_router.py>> {
+    GET /events?when&type
+    GET /events/{slug}
+  }
+}
+package "routers/admin" {
+  class AdminEventRouter <<event_router.py>> {
+    GET, POST /admin/events
+    GET, PATCH, DELETE /admin/events/{id}
+    POST /admin/events/{id}/publish
+    POST /admin/events/{id}/speakers
+  }
+}
+package "services" {
+  class EventServices <<event_services.py>> {
+    list_public(when, type, page) : Page[Event]
+    get_public_by_slug(slug) : Event
+    create(data : EventCreate, user) : Event
+    update(id, data : EventUpdate) : Event
+    publish(id) : Event
+    delete(id) : None
+    display_status(event, now) : str
+  }
+  class SlugService <<slug_services.py>> {
+    unique_slug(session, model, title) : str
+  }
+}
+package "schemas" {
+  class EventCreate <<event_schemas.py>>
+  class EventUpdate <<all fields optional>>
+  class EventRead {
+    display_status
+    speakers : list[EventSpeakerRead]
+    cover : MediaRead
+  }
+}
+package "models" {
+  class Event <<event_models.py>>
+  class EventSpeaker <<event_models.py>>
+}
+
+class EventNotFound <<domain error>>
+
+PublicEventRouter ..> EventServices
+AdminEventRouter ..> EventServices
+PublicEventRouter ..> EventRead : response
+AdminEventRouter ..> EventCreate : request
+AdminEventRouter ..> EventUpdate : request
+EventServices ..> Event
+EventServices ..> EventSpeaker
+EventServices ..> SlugService
+EventServices ..> EventNotFound : raises
+PublicEventRouter ..> EventNotFound : maps to 404
+
+note bottom of PublicEventRouter
+  Routers handle HTTP only.
+  Business rules live in services.
+  See docs/CODING_STANDARDS.md.
+end note
+@enduml

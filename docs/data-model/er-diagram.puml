@@ -1,0 +1,182 @@
+@startuml er-diagram
+' MySQL tables, keys and relationships. Every table also has id, created_at, updated_at.
+!include ../diagrams/_theme.iuml
+title ASICA CMS: entity-relationship diagram
+hide circle
+hide empty methods
+skinparam linetype ortho
+
+entity users {
+  * id : BIGINT <<PK>>
+  --
+  * email : VARCHAR(255) <<UQ>>
+  * full_name : VARCHAR(120)
+  * password_hash : VARCHAR(255)
+  * role : ENUM(admin, editor)
+  * is_active : BOOL
+  last_login_at : DATETIME
+}
+
+entity media {
+  * id : BIGINT <<PK>>
+  --
+  * key : VARCHAR(255) <<UQ>>
+  * url : VARCHAR(500)
+  * content_type : VARCHAR(80)
+  * size_bytes : INT
+  width, height : INT
+  * alt_text : VARCHAR(255)
+  uploaded_by_id : <<FK users>>
+}
+
+entity organization_profile {
+  * id = 1 : <<PK>>
+  --
+  name, full_name, tagline
+  mission, about : TEXT
+  contact_email, location
+  logo_media_id : <<FK media>>
+  seo_description
+}
+
+entity social_links {
+  * id : <<PK>>
+  --
+  platform, url, sort_order
+}
+
+entity team_members {
+  * id : <<PK>>
+  --
+  * name, role
+  * group : ENUM(core, volunteer, faculty, advisor, alumni)
+  bio : TEXT
+  photo_media_id : <<FK media>>
+  linkedin_url, github_url, website_url
+  is_open_position, is_visible, sort_order
+}
+
+entity programs {
+  * id : <<PK>>
+  --
+  * title, slug <<UQ>>, level
+  status_label, status_tone
+  summary, body : MEDIUMTEXT
+  apply_url
+  cover_media_id : <<FK media>>
+  sort_order, status, published_at
+}
+
+entity events {
+  * id : <<PK>>
+  --
+  * title, slug <<UQ>>, type
+  summary, body : MEDIUMTEXT
+  starts_at, ends_at : DATETIME UTC
+  date_label, location, online_url
+  registration_url
+  status_override : ENUM(open, closed, cancelled)
+  cover_media_id : <<FK media>>
+  program_id : <<FK programs>>
+  status, published_at
+}
+
+entity event_speakers {
+  * id : <<PK>>
+  --
+  * event_id : <<FK events>> CASCADE
+  * name
+  title, bio, link_url
+  photo_media_id : <<FK media>>
+  sort_order
+}
+
+entity posts {
+  * id : <<PK>>
+  --
+  * title, slug <<UQ>>
+  excerpt, body : MEDIUMTEXT
+  cover_media_id : <<FK media>>
+  reading_minutes
+  status, published_at
+  created_by_id : <<FK users>>
+}
+
+entity post_authors {
+  * post_id : <<PK, FK posts>> CASCADE
+  * team_member_id : <<PK, FK team_members>>
+  --
+  sort_order
+}
+
+entity tags {
+  * id : <<PK>>
+  --
+  * name <<UQ>>, slug <<UQ>>
+}
+
+entity post_tags {
+  * post_id : <<PK, FK>>
+  * tag_id : <<PK, FK>>
+}
+
+entity projects {
+  * id : <<PK>>
+  --
+  * title, slug <<UQ>>
+  summary, body : MEDIUMTEXT
+  project_status, kind
+  repo_url, paper_url, demo_url
+  cover_media_id : <<FK media>>
+  is_featured, started_on, ended_on
+  status, published_at
+}
+
+entity project_members {
+  * id : <<PK>>
+  --
+  * project_id : <<FK projects>> CASCADE
+  team_member_id : <<FK team_members>>
+  external_name
+  role, sort_order
+}
+
+entity project_tags {
+  * project_id : <<PK, FK>>
+  * tag_id : <<PK, FK>>
+}
+
+entity contact_messages {
+  * id : <<PK>>
+  --
+  * name, email, subject, category
+  * message : TEXT
+  * status : ENUM(new, read, replied, archived)
+  internal_note : TEXT
+  handled_by_id : <<FK users>>
+  ip_hash : CHAR(64)
+  user_agent
+}
+
+users ||--o{ media : uploads
+users |o--o{ posts : creates
+users |o--o{ contact_messages : handles
+media |o--o{ organization_profile : logo
+organization_profile ||--o{ social_links : has
+media |o--o{ team_members : photo
+media |o--o{ programs : cover
+media |o--o{ events : cover
+media |o--o{ event_speakers : photo
+media |o--o{ posts : cover
+media |o--o{ projects : cover
+programs |o--o{ events
+events ||--o{ event_speakers
+posts ||--o{ post_authors
+team_members ||--o{ post_authors
+posts ||--o{ post_tags
+tags ||--o{ post_tags
+projects ||--o{ project_members
+team_members |o--o{ project_members
+projects ||--o{ project_tags
+tags ||--o{ project_tags
+@enduml

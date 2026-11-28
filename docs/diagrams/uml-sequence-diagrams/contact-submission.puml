@@ -1,0 +1,44 @@
+@startuml contact-submission
+' Public contact form with three spam checks, then the admin inbox.
+!include ../_theme.iuml
+title Contact form submission and inbox
+autonumber
+
+actor "Visitor" as v
+participant "Contact page" as ui
+participant "Cloudflare\nTurnstile" as ts
+participant "FastAPI\nPOST /contact" as api
+database "MySQL\ncontact_messages" as db
+participant "Resend" as mail
+actor "Editor" as e
+
+v -> ui : fill form
+ui -> ts : widget challenge
+ts --> ui : turnstile_token
+ui -> api : POST {name, email, subject, category,\nmessage, turnstile_token, website}
+alt honeypot "website" is filled
+  api --> ui : 202 (nothing stored)
+else
+  api -> ts : siteverify(token)
+  alt token invalid
+    api --> ui : 400 bad_request
+  else token valid
+    api -> db : COUNT messages for ip_hash in last hour
+    alt 5 or more
+      api --> ui : 429 rate_limited
+      ui --> v : "Too many messages. Please try again later."
+    else under limit
+      api -> db : INSERT (status new)
+      api -> mail : notify CONTACT_NOTIFY_EMAIL
+      note right : Failure is logged;\nthe visitor still gets 202
+      api --> ui : 202 {ok: true}
+      ui --> v : "Thanks, we will get back to you."
+    end
+  end
+end
+
+== Admin inbox ==
+e -> api : GET /admin/contact?status=new
+api --> e : messages
+e -> api : PATCH /admin/contact/{id} {status: replied, internal_note}
+@enduml

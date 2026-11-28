@@ -1,0 +1,93 @@
+@startuml frontend-components
+' Inside frontend/src: public pages, admin pages, shared components and the API layer.
+!include ../_theme.iuml
+title Frontend components (frontend/src)
+
+package "App shell" {
+  [main.tsx / App.tsx] as app
+  [router.tsx\nReact Router] as router
+  [QueryClientProvider\n(TanStack Query)] as rq
+  [HelmetProvider\n(page meta)] as helmet
+}
+
+package "pages (public)" {
+  [Home] as home
+  [About / Team] as about
+  [ProgramDetail] as prog
+  [Events / EventDetail] as ev
+  [Blog / PostDetail] as blog
+  [Projects / ProjectDetail] as proj
+  [Contact] as contact
+}
+
+package "admin" {
+  [LoginPage] as login
+  [RequireAuth guard] as guard
+  [AdminLayout + sidebar] as layout
+  [Organization, Team, Programs] as aOrg
+  [Events + Speakers] as aEv
+  [Posts editor] as aBlog
+  [Projects] as aProj
+  [Contact inbox] as aContact
+  [Media library, Users] as aMedia
+}
+
+package "components (shared)" {
+  [Nav / Footer] as nav
+  [Cards: Event, Post, Project, Team] as cards
+  [Markdown\n(react-markdown, no raw HTML)] as md
+  [MarkdownEditor] as mde
+  [ImageUpload] as upload
+  [DataTable, FormField, ConfirmDialog] as forms
+}
+
+package "api" {
+  [client.ts\nfetch wrapper, auth header,\nerror shape] as client
+  [organization.ts, events.ts,\nposts.ts, projects.ts,\ncontact.ts, media.ts, auth.ts] as modules
+}
+[types/] as types
+[index.css\nglobal tokens + ported style.css] as css
+
+cloud "FastAPI /api/v1" as backend
+cloud "Cloudflare R2" as r2
+
+app --> router
+app --> rq
+app --> helmet
+router --> home
+router --> ev
+router --> blog
+router --> guard
+guard --> layout
+layout --> aOrg
+layout --> aEv
+layout --> aBlog
+layout --> aProj
+layout --> aContact
+layout --> aMedia
+router --> login
+home --> cards
+ev --> cards
+blog --> md
+aBlog --> mde
+mde --> md
+aEv --> upload
+aOrg --> upload
+aEv --> forms
+home ..> nav
+home --> modules
+ev --> modules
+blog --> modules
+about --> modules
+prog --> modules
+proj --> modules
+contact --> modules
+aOrg --> modules
+aContact --> modules
+login --> modules
+upload --> modules
+modules --> client
+modules ..> types
+client --> backend
+upload --> r2 : PUT presigned
+@enduml

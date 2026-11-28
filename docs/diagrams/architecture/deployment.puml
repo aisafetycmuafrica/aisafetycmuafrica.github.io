@@ -1,0 +1,47 @@
+@startuml deployment
+' Where each container runs. Frontend moves from GitHub Pages to Vercel later (issue #28).
+!include ../_theme.iuml
+title ASICA website: deployment
+
+node "Visitor's browser" as browser {
+  artifact "React SPA\n(index.html + JS bundle)" as bundle
+}
+
+cloud "GitHub" {
+  node "GitHub Pages\naisafetycmuafrica.github.io" as pages {
+    artifact "frontend/dist" as dist
+  }
+  node "GitHub Actions" as gha {
+    artifact "deploy-pages.yml\nbackend-ci.yml / frontend-ci.yml" as wf
+  }
+}
+
+cloud "Vercel" {
+  node "Python serverless function" as fn {
+    artifact "backend/api/index.py\n(FastAPI app)" as app
+  }
+}
+
+cloud "Managed MySQL\n(Aiven or TiDB Serverless)" as mysql {
+  database "asica" as db
+}
+
+cloud "Cloudflare" {
+  storage "R2 bucket\nasica-media" as bucket
+  node "Turnstile" as ts
+}
+
+wf --> dist : build + publish
+browser --> pages : GET site (HTTPS)
+browser --> fn : /api/v1 (HTTPS, CORS)
+browser --> bucket : PUT image (presigned)\nGET image
+fn --> db : TLS, small pool
+fn --> bucket : S3 API
+fn --> ts : siteverify
+
+note bottom of fn
+  No persistent disk, 4.5 MB request limit,
+  no background workers.
+  Migrations run from CI or by hand, not on deploy.
+end note
+@enduml
