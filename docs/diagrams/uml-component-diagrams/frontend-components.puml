@@ -48,7 +48,7 @@ package "api" {
 [types/] as types
 [index.css\nglobal tokens + ported style.css] as css
 
-cloud "FastAPI /api/v1" as api
+cloud "FastAPI /api/v1" as backend
 cloud "Cloudflare R2" as r2
 
 app --> router
@@ -88,6 +88,6 @@ login --> modules
 upload --> modules
 modules --> client
 modules ..> types
-client --> api
+client --> backend
 upload --> r2 : PUT presigned
 @enduml

@@ -162,6 +162,7 @@ users ||--o{ media : uploads
 users |o--o{ posts : creates
 users |o--o{ contact_messages : handles
 media |o--o{ organization_profile : logo
+organization_profile ||--o{ social_links : has
 media |o--o{ team_members : photo
 media |o--o{ programs : cover
 media |o--o{ events : cover

@@ -1,41 +1,41 @@
 @startwbs roadmap-wbs
 ' Work breakdown: milestones M0-M6 and their GitHub issues. Source of truth: docs/cms/roadmap.md.
 !include ../_theme.iuml
-title CMS migration: milestones and issues (epic #29)
+title CMS migration: milestones and issues (epic ~#29)
 * CMS migration
 ** M0 Foundations
-*** #1 Monorepo scaffold
-*** #2 Backend skeleton
-*** #3 Database layer
-*** #4 Auth
-*** #5 Media (R2)
-*** #6 Frontend skeleton
-*** #7 Admin shell
-*** #8 CI
+*** ~#1 Monorepo scaffold
+*** ~#2 Backend skeleton
+*** ~#3 Database layer
+*** ~#4 Auth
+*** ~#5 Media (R2)
+*** ~#6 Frontend skeleton
+*** ~#7 Admin shell
+*** ~#8 CI
 ** M1 Org profile
-*** #9 API
-*** #10 Admin UI
-*** #11 Public pages
+*** ~#9 API
+*** ~#10 Admin UI
+*** ~#11 Public pages
 ** M2 Events
-*** #12 API
-*** #13 Admin UI
-*** #14 Public pages
+*** ~#12 API
+*** ~#13 Admin UI
+*** ~#14 Public pages
 ** M3 Blog
-*** #15 API
-*** #16 Admin UI
-*** #17 Public pages
+*** ~#15 API
+*** ~#16 Admin UI
+*** ~#17 Public pages
 ** M4 Contact
-*** #18 API
-*** #19 Admin UI
-*** #20 Public pages
+*** ~#18 API
+*** ~#19 Admin UI
+*** ~#20 Public pages
 ** M5 Projects
-*** #21 API
-*** #22 Admin UI
-*** #23 Public pages
+*** ~#21 API
+*** ~#22 Admin UI
+*** ~#23 Public pages
 ** M6 Migration & launch
-*** #24 Migrate content
-*** #25 SEO & polish
-*** #26 Deploy API
-*** #27 Deploy frontend + cutover
-*** #28 (Later) Frontend on Vercel
+*** ~#24 Migrate content
+*** ~#25 SEO & polish
+*** ~#26 Deploy API
+*** ~#27 Deploy frontend + cutover
+*** ~#28 (Later) Frontend on Vercel
 @endwbs
