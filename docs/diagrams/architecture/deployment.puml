@@ -12,7 +12,7 @@ cloud "GitHub" {
     artifact "frontend/dist" as dist
   }
   node "GitHub Actions" as gha {
-    artifact "deploy-pages.yml\nbackend-ci.yml / frontend-ci.yml" as wf
+    artifact "deploy-pages.yml\nbackend.yml / frontend.yml" as wf
   }
 }
 

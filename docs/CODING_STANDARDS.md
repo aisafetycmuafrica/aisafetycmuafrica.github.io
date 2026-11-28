@@ -226,19 +226,18 @@ read-only rate-limit check. The lock serializes them.
 
 ### PR description template
 
-```markdown
-## What this PR does
-## Changes (Backend / Frontend / Docs)
-## How to test
-## Not done / follow-ups
-## Related issues
-Closes #
-```
+GitHub fills every new PR description from
+[`.github/pull_request_template.md`](../.github/pull_request_template.md). Keep all its
+sections: what the PR does, changes, type of change, how to test, the checklist, and
+related issues (`Closes #n`). Write "None" rather than deleting a section.
 
 ### Branch protection on `main`
 
 - Pull request with 1 approval required
-- Required checks: backend CI (ruff, pytest), frontend CI (lint, typecheck, test, build)
+- Required checks: `Backend lint and tests` and `Frontend lint and tests` (the job names in
+  [`.github/workflows/backend.yml`](../.github/workflows/backend.yml) and
+  [`frontend.yml`](../.github/workflows/frontend.yml)); both run on every PR and skip
+  themselves, still passing, when their folder is untouched
 - Branch must be up to date with `main`
 - No force pushes, no deleting `main`
 
