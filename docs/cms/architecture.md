@@ -65,13 +65,13 @@ aisafetycmuafrica.github.io/
 │   ├── app/
 │   │   ├── main.py                # create_app(): routers, CORS, error handlers
 │   │   ├── core/                  # config.py (pydantic-settings), security.py, db.py
-│   │   ├── models/                # SQLAlchemy models, one file per module
-│   │   ├── schemas/               # Pydantic request/response models
-│   │   ├── api/
+│   │   ├── models/                # SQLAlchemy models: <resource>_models.py
+│   │   ├── schemas/               # Pydantic shapes: <resource>_schemas.py
+│   │   ├── routers/
 │   │   │   ├── deps.py            # get_db, get_current_user, require_role
-│   │   │   ├── public/            # read-only public routers
-│   │   │   └── admin/             # authenticated CRUD routers
-│   │   ├── services/              # business logic (slugify, r2, email, turnstile)
+│   │   │   ├── public/            # read-only routers: <resource>_router.py
+│   │   │   └── admin/             # authenticated CRUD routers: <resource>_router.py
+│   │   ├── services/              # business logic: <resource>_services.py (+ slug, r2, email, turnstile)
 │   │   └── cli.py                 # create-admin, seed
 │   └── tests/
 └── frontend/
@@ -80,22 +80,23 @@ aisafetycmuafrica.github.io/
     ├── public/                    # favicons, 404.html (SPA fallback)
     └── src/
         ├── main.tsx, App.tsx, router.tsx
-        ├── styles/style.css       # ported from assets/style.css
-        ├── lib/api.ts             # fetch wrapper, base URL from env, auth header
-        ├── components/            # Nav, Footer, cards, Markdown, ImageUpload…
+        ├── index.css              # the only global CSS: tokens + styles ported from assets/style.css
+        ├── api/                   # API modules (client.ts fetch wrapper, events.ts, posts.ts…)
+        ├── types/                 # shared TypeScript types
+        ├── components/            # Nav, Footer, cards, Markdown, ImageUpload… (+ .module.css)
         ├── pages/                 # public pages
         └── admin/                 # admin layout + pages per module
 ```
 
 ## Backend conventions
 
-- **Routers per module.** Example: `app/api/public/events.py` and `app/api/admin/events.py`.
+- **Routers per module.** Example: `app/routers/public/event_router.py` and `app/routers/admin/event_router.py`. Full naming rules are in [CODING_STANDARDS.md](../CODING_STANDARDS.md#naming-and-file-structure).
 - **Routes stay thin.** Logic lives in `services/` when it's more than CRUD.
 - **Schemas per module.** Each module has `XCreate`, `XUpdate` (all fields optional, used for PATCH) and `XRead` (response).
 - **Slugs** are generated from the title on create and are unique per table. They can be edited, and a collision gets a `-2`, `-3`… suffix.
 - **Timestamps** are stored in UTC. The frontend formats them for Africa/Kigali.
 - **Errors** use one JSON shape. See [api.md](api.md#errors).
-- **Tests** use pytest with httpx `TestClient` against a MySQL test database (CI runs MySQL as a service container).
+- **Tests** use pytest with FastAPI's `TestClient` (httpx) against a MySQL test database (CI runs MySQL as a service container).
 - **Lint and format** with `ruff`.
 
 ## Frontend conventions
