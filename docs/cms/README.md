@@ -54,6 +54,7 @@ Why these choices: see [architecture.md](architecture.md#decisions).
 | [api.md](api.md) | REST conventions and the endpoint list for each module |
 | [setup.md](setup.md) | How to run everything locally (target state) |
 | [roadmap.md](roadmap.md) | Milestones, the ordered issue list and the cutover plan |
+| [slides.html](slides.html) | Presentation deck: site update, the new CMS and how to contribute (open in a browser; arrow keys to navigate) |
 
 ## How to contribute
 
