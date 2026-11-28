@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ASICA Website Update | Slides</title>
+<meta name="description" content="ASICA website update: where the site is today, the new CMS, and how to contribute." />
+<link rel="icon" type="image/svg+xml" href="../../assets/img/icon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#231F20; --muted:#6D6E71; --coral:#C41230; --coral-soft:#FBE3E8;
+    --paper:#FFFFFF; --paper-2:#F2F2F2; --line:#D9D9D9; --dark-bg:#1F2937;
+    --green:#1F6F4A; --green-soft:#E4EFE9;
+    --display:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --body:"Inter", ui-sans-serif, system-ui, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, monospace;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; background:#111; overflow:hidden; }
+  body{ font-family:var(--body); color:var(--ink); -webkit-font-smoothing:antialiased; }
+
+  /* Fixed 1600x900 stage, scaled to the window */
+  .deck{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  .stage{ width:1600px; height:900px; position:relative; transform-origin:center center; flex:none; }
+  .slide{ position:absolute; inset:0; background:var(--paper); padding:84px 110px 90px; display:none; flex-direction:column; overflow:hidden; }
+  .slide.is-active{ display:flex; }
+  .slide--dark{ background:var(--dark-bg); color:#fff; }
+  .slide--dark .muted{ color:#C9CDD3; }
+
+  /* Chrome inside each slide */
+  .slide::before{ content:""; position:absolute; left:110px; top:0; width:90px; height:8px; background:var(--coral); }
+  .foot{ position:absolute; left:110px; right:110px; bottom:36px; display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:16px; color:var(--muted); }
+  .foot img{ width:26px; height:26px; vertical-align:middle; margin-right:10px; }
+  .slide--dark .foot{ color:#9CA3AF; }
+
+  /* Type */
+  .eyebrow{ font-family:var(--mono); font-size:20px; letter-spacing:.14em; text-transform:uppercase; color:var(--coral); margin:0 0 18px; }
+  h1,h2,h3{ font-family:var(--display); margin:0; letter-spacing:-.02em; }
+  h1{ font-size:96px; line-height:1.02; }
+  h2{ font-size:60px; line-height:1.08; margin-bottom:36px; }
+  h3{ font-size:30px; margin-bottom:10px; }
+  p{ margin:0; }
+  .lead{ font-size:30px; line-height:1.45; color:var(--muted); max-width:1150px; }
+  .muted{ color:var(--muted); }
+  .coral{ color:var(--coral); }
+  code{ font-family:var(--mono); font-size:.85em; background:var(--paper-2); padding:.1em .4em; border-radius:6px; }
+  .slide--dark code{ background:#374151; color:#fff; }
+
+  ul.list{ margin:0; padding:0; list-style:none; display:grid; gap:20px; }
+  ul.list li{ font-size:29px; line-height:1.4; padding-left:42px; position:relative; }
+  ul.list li::before{ content:""; position:absolute; left:0; top:.5em; width:18px; height:4px; background:var(--coral); }
+  ul.list li small{ display:block; font-size:22px; color:var(--muted); margin-top:4px; }
+
+  /* Grids & cards */
+  .grid{ display:grid; gap:26px; }
+  .g2{ grid-template-columns:repeat(2,1fr); }
+  .g3{ grid-template-columns:repeat(3,1fr); }
+  .g4{ grid-template-columns:repeat(4,1fr); }
+  .card{ border:2px solid var(--line); border-radius:20px; padding:30px 32px; background:var(--paper); }
+  .card p{ font-size:23px; line-height:1.45; color:var(--muted); }
+  .card--accent{ border-color:var(--coral); }
+  .card--soft{ background:var(--paper-2); border-color:var(--paper-2); }
+  .num{ display:inline-flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50%; background:var(--coral); color:#fff; font-family:var(--mono); font-size:22px; margin-bottom:18px; }
+  .tag{ display:inline-block; font-family:var(--mono); font-size:17px; padding:5px 12px; border-radius:999px; background:var(--coral-soft); color:var(--coral); margin:0 8px 8px 0; }
+  .tag--green{ background:var(--green-soft); color:var(--green); }
+  .tag--grey{ background:var(--paper-2); color:var(--muted); }
+
+  /* Agenda */
+  .agenda{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px 40px; counter-reset:a; }
+  .agenda div{ font-family:var(--display); font-size:34px; font-weight:600; padding:26px 0; border-top:2px solid var(--line); }
+  .agenda div span{ display:block; font-family:var(--mono); font-size:20px; color:var(--coral); font-weight:400; margin-bottom:8px; }
+
+  /* Architecture diagram */
+  .arch{ position:relative; height:520px; }
+  .node{ position:absolute; border:2px solid var(--ink); border-radius:18px; background:#fff; padding:20px 24px; text-align:center; }
+  .node b{ display:block; font-family:var(--display); font-size:28px; }
+  .node span{ font-size:20px; color:var(--muted); }
+  .node--accent{ border-color:var(--coral); background:var(--coral-soft); }
+  .arrow{ position:absolute; height:3px; background:var(--ink); }
+  .arrow::after{ content:""; position:absolute; right:-2px; top:-8px; border:9px solid transparent; border-left:14px solid var(--ink); border-right:0; }
+  .arrow--v{ width:3px; height:auto; }
+  .arrow--v::after{ right:auto; left:-8px; top:auto; bottom:-2px; border:9px solid transparent; border-top:14px solid var(--ink); border-bottom:0; }
+  .arrow--dash{ background:repeating-linear-gradient(90deg,var(--coral) 0 12px,transparent 12px 20px); }
+  .arrow--dash::after{ border-left-color:var(--coral); }
+  .alabel{ position:absolute; font-family:var(--mono); font-size:17px; color:var(--muted); }
+
+  /* Tables */
+  table{ border-collapse:collapse; width:100%; font-size:25px; }
+  th,td{ text-align:left; padding:16px 18px; border-bottom:2px solid var(--line); vertical-align:top; }
+  th{ font-family:var(--mono); font-size:18px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:500; }
+  td:first-child{ font-weight:600; font-family:var(--display); white-space:nowrap; }
+  td.muted{ color:var(--muted); }
+
+  /* Roadmap */
+  .road{ display:grid; grid-template-columns:repeat(7,1fr); gap:14px; margin-top:10px; }
+  .ms{ border-radius:18px; padding:24px 18px; background:var(--paper-2); min-height:300px; display:flex; flex-direction:column; }
+  .ms .k{ font-family:var(--mono); font-size:20px; color:var(--coral); }
+  .ms b{ font-family:var(--display); font-size:25px; line-height:1.2; margin:10px 0 14px; }
+  .ms .c{ margin-top:auto; font-family:var(--display); font-size:46px; font-weight:700; }
+  .ms .c small{ font-size:18px; font-weight:400; color:var(--muted); font-family:var(--mono); display:block; }
+  .ms--first{ background:var(--coral); color:#fff; }
+  .ms--first .k, .ms--first .c small{ color:#fff; }
+
+  /* Pipeline */
+  .pipe{ display:grid; grid-template-columns:1fr 70px 1fr 70px 1fr; align-items:stretch; }
+  .pipe .arrowcell{ display:flex; align-items:center; justify-content:center; font-size:46px; color:var(--coral); }
+
+  /* Steps */
+  .steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .step{ border-top:6px solid var(--coral); background:var(--paper-2); border-radius:0 0 18px 18px; padding:26px 28px; }
+  .step .n{ font-family:var(--mono); color:var(--coral); font-size:20px; }
+  .step b{ display:block; font-family:var(--display); font-size:29px; margin:8px 0 8px; }
+  .step p{ font-size:22px; color:var(--muted); line-height:1.45; }
+
+  /* Issue list */
+  .issues{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px 30px; }
+  .issue{ display:flex; gap:18px; align-items:baseline; font-size:25px; padding:14px 0; border-bottom:2px solid var(--line); }
+  .issue .id{ font-family:var(--mono); color:var(--coral); min-width:56px; }
+
+  /* Title slide */
+  .title-logo{ width:110px; height:110px; margin-bottom:46px; }
+  .bigstat{ font-family:var(--display); font-size:84px; font-weight:700; line-height:1; color:var(--coral); }
+  .bigstat + p{ font-size:22px; color:var(--muted); margin-top:10px; }
+
+  .compact .card{ padding:20px 26px; }
+  .compact .card h3{ font-size:26px; margin-bottom:6px; }
+  .compact .card p{ font-size:20px; line-height:1.4; }
+  .stats-sm .bigstat{ font-size:56px; }
+  .stats-sm .bigstat + p{ font-size:19px; margin-top:6px; }
+
+  /* Controls */
+  .progress{ position:fixed; left:0; bottom:0; height:5px; background:var(--coral); transition:width .25s ease; z-index:5; }
+  .counter{ position:fixed; right:18px; bottom:14px; font-family:var(--mono); font-size:13px; color:#aaa; z-index:5; }
+  .hint{ position:fixed; left:18px; bottom:14px; font-family:var(--mono); font-size:13px; color:#888; z-index:5; }
+
+  @media print{
+    @page{ size:1600px 900px; margin:0; }
+    html,body{ background:#fff; overflow:visible; height:auto; }
+    .deck{ position:static; display:block; }
+    .stage{ transform:none !important; width:1600px; height:auto; }
+    .slide{ display:flex !important; position:relative; width:1600px; height:900px; page-break-after:always; break-after:page; }
+    .progress,.counter,.hint{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck"><div class="stage" id="stage">
+
+<!-- 1. Title -->
+<section class="slide slide--dark">
+  <div style="margin:auto 0">
+    <img class="title-logo" src="../../assets/img/icon.svg" alt="ASICA logo" />
+    <p class="eyebrow">ASICA &middot; AI Safety Initiative at CMU-Africa</p>
+    <h1>Website Update</h1>
+    <p class="lead muted" style="margin-top:30px">From a hand-edited static site to a small CMS the whole team can publish with.</p>
+  </div>
+  <div class="foot"><span>Team update &middot; 28 November 2026</span><span>aisafetycmuafrica.github.io</span></div>
+</section>
+
+<!-- 2. Agenda -->
+<section class="slide">
+  <p class="eyebrow">Overview</p>
+  <h2>Today's agenda</h2>
+  <div class="agenda">
+    <div><span>01</span>Why we are changing</div>
+    <div><span>02</span>The site today</div>
+    <div><span>03</span>Recent updates</div>
+    <div><span>04</span>The new CMS</div>
+    <div><span>05</span>How to contribute</div>
+    <div><span>06</span>Issues &amp; next steps</div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Overview</span></div>
+</section>
+
+<!-- 3. Why change -->
+<section class="slide">
+  <p class="eyebrow">01 &middot; Why change</p>
+  <h2>The site works, but it doesn't scale</h2>
+  <div class="grid g2" style="gap:60px">
+    <ul class="list">
+      <li>16+ hand-written HTML pages<small>Nav and footer copied into every file</small></li>
+      <li>Every post or event is a code change<small>Copy a file, edit raw HTML, update index pages, open a PR</small></li>
+      <li>The core team rotates every semester<small>Non-developers need to publish safely</small></li>
+    </ul>
+    <div class="card card--soft" style="align-self:start">
+      <h3>The goal</h3>
+      <p>Content editors publish from a dashboard. Developers own the code. Visitors see the same design, always up to date.</p>
+    </div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Why change</span></div>
+</section>
+
+<!-- 4. Current site -->
+<section class="slide">
+  <p class="eyebrow">02 &middot; The site today</p>
+  <h2>What's live right now</h2>
+  <div class="grid g4">
+    <div class="card"><h3>Home &amp; About</h3><p>Mission, core team, volunteers, faculty advisors</p></div>
+    <div class="card"><h3>Programs</h3><p>6 pages: Alignment &amp; Governance Fundamentals, Fellowship, Scholars, Seminar, Hackathon</p></div>
+    <div class="card"><h3>Events</h3><p>Semester timeline and guest talks</p></div>
+    <div class="card"><h3>Blog</h3><p>Cohort kickoff plus weekly recaps, Weeks 1&ndash;5</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:30px">
+    <div class="card card--soft"><h3>Get Involved</h3><p>Applications through Airtable forms</p></div>
+    <div class="card card--soft"><h3>Stack</h3><p>Plain HTML, CSS and JS on GitHub Pages. No build step.</p></div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>The site today</span></div>
+</section>
+
+<!-- 5. Recent updates -->
+<section class="slide">
+  <p class="eyebrow">03 &middot; Recent updates</p>
+  <h2>PR #30: the CMS plan is merged</h2>
+  <p class="lead" style="font-size:26px; margin-top:-14px; margin-bottom:30px">Everything a contributor needs before writing code now lives in <code>docs/cms/</code> on <code>main</code>.</p>
+  <div class="grid g3 compact" style="gap:18px">
+    <div class="card"><h3>README</h3><p>Goals, non-goals, stack, and how to claim an issue</p></div>
+    <div class="card"><h3>Architecture</h3><p>System diagram, folder layout, auth and roles, image uploads, hosting limits, env vars</p></div>
+    <div class="card"><h3>Data model</h3><p>Every MySQL table, column and relationship, module by module</p></div>
+    <div class="card"><h3>API</h3><p>REST conventions, errors, pagination, and the endpoints for each module</p></div>
+    <div class="card"><h3>Setup</h3><p>Running MySQL, FastAPI and Vite locally, step by step</p></div>
+    <div class="card"><h3>Roadmap</h3><p>Milestones, ordered issues with dependencies, and the cutover plan</p></div>
+  </div>
+  <div class="grid g4 stats-sm" style="margin-top:30px">
+    <div><div class="bigstat">28</div><p>issues opened, in order</p></div>
+    <div><div class="bigstat">7</div><p>milestones, M0&ndash;M6</p></div>
+    <div><div class="bigstat">10</div><p>new labels for area and module</p></div>
+    <div><div class="bigstat">#29</div><p>epic tracking it all</p></div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Recent updates</span></div>
+</section>
+
+<!-- 6. Pain points -->
+<section class="slide">
+  <p class="eyebrow">03 &middot; Why the plan matters</p>
+  <h2>Pain points we keep hitting</h2>
+  <div class="grid g3">
+    <div class="card card--accent"><span class="num">1</span><h3>Stale statuses</h3><p>Events kept saying &ldquo;Upcoming&rdquo; weeks after they happened. Someone has to remember to edit HTML.</p></div>
+    <div class="card card--accent"><span class="num">2</span><h3>The blog falls behind</h3><p>Weeks 4&ndash;5 were written in one catch-up batch. Publishing needs a developer.</p></div>
+    <div class="card card--accent"><span class="num">3</span><h3>No contact form</h3><p>Only <code>mailto:</code> links. No inbox, no tracking of who replied.</p></div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Pain points</span></div>
+</section>
+
+<!-- 7. CMS at a glance -->
+<section class="slide slide--dark">
+  <p class="eyebrow">04 &middot; The new CMS</p>
+  <h2>Five things the team will manage</h2>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr); gap:20px">
+    <div class="card" style="background:#273244;border-color:#374151"><span class="num">1</span><h3 style="color:#fff">Organization</h3><p class="muted">Profile, team, volunteers, programs</p></div>
+    <div class="card" style="background:#273244;border-color:#374151"><span class="num">2</span><h3 style="color:#fff">Events</h3><p class="muted">Talks, hackathons, deadlines, speakers</p></div>
+    <div class="card" style="background:#273244;border-color:#374151"><span class="num">3</span><h3 style="color:#fff">Blog</h3><p class="muted">Recaps, drafts, authors, tags</p></div>
+    <div class="card" style="background:#273244;border-color:#374151"><span class="num">4</span><h3 style="color:#fff">Contact</h3><p class="muted">Form and admin inbox</p></div>
+    <div class="card" style="background:#273244;border-color:#374151"><span class="num">5</span><h3 style="color:#fff">Projects</h3><p class="muted">Research, hackathon and capstone work</p></div>
+  </div>
+  <p class="lead muted" style="margin-top:44px">Each one: create, read, update, delete from an admin dashboard.</p>
+  <div class="foot"><span>ASICA Website Update</span><span>The new CMS</span></div>
+</section>
+
+<!-- 8. Architecture -->
+<section class="slide">
+  <p class="eyebrow">04 &middot; Architecture</p>
+  <h2 style="margin-bottom:56px">How the pieces fit</h2>
+  <div class="arch">
+    <div class="node" style="left:0; top:180px; width:230px"><b>Browser</b><span>public site + admin</span></div>
+    <div class="node" style="left:380px; top:60px; width:300px"><b>React app</b><span>GitHub Pages (static)</span></div>
+    <div class="node node--accent" style="left:380px; top:300px; width:300px"><b>FastAPI</b><span>Vercel, /api/v1</span></div>
+    <div class="node" style="left:860px; top:300px; width:250px"><b>MySQL</b><span>hosted database</span></div>
+    <div class="node" style="left:860px; top:60px; width:250px"><b>Cloudflare R2</b><span>images</span></div>
+
+    <div class="arrow" style="left:236px; top:150px; width:136px; transform:rotate(-24deg); transform-origin:left center"></div>
+    <div class="alabel" style="left:250px; top:96px">HTML/JS</div>
+    <div class="arrow" style="left:236px; top:250px; width:136px; transform:rotate(30deg); transform-origin:left center"></div>
+    <div class="alabel" style="left:248px; top:300px">JSON</div>
+    <div class="arrow" style="left:688px; top:350px; width:164px"></div>
+    <div class="alabel" style="left:740px; top:316px">SQL</div>
+    <!-- dashed upload path: Browser up, across, down into R2 -->
+    <div style="position:absolute; left:114px; top:14px; width:3px; height:166px; background:repeating-linear-gradient(180deg,var(--coral) 0 12px,transparent 12px 20px)"></div>
+    <div style="position:absolute; left:114px; top:14px; width:872px; height:3px; background:repeating-linear-gradient(90deg,var(--coral) 0 12px,transparent 12px 20px)"></div>
+    <div class="arrow--v" style="position:absolute; left:984px; top:14px; width:3px; height:40px; background:var(--coral)"></div>
+    <div style="position:absolute; left:976px; top:46px; border:9px solid transparent; border-top:14px solid var(--coral); border-bottom:0"></div>
+    <div class="alabel" style="left:300px; top:-22px; color:var(--coral)">image upload: browser &rarr; R2 with a signed URL</div>
+    <!-- FastAPI signs upload URLs for R2 -->
+    <div class="arrow" style="left:690px; top:300px; width:225px; transform:rotate(-41deg); transform-origin:left center"></div>
+    <div class="alabel" style="left:800px; top:236px">signs URLs</div>
+
+    <div class="card card--soft" style="position:absolute; left:1160px; top:40px; width:220px; padding:22px">
+      <p style="font-size:20px"><b style="color:var(--ink)">Why direct uploads?</b><br/>Vercel caps requests at 4.5&nbsp;MB, so images skip the API.</p>
+    </div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Architecture</span></div>
+</section>
+
+<!-- 9. Stack -->
+<section class="slide">
+  <p class="eyebrow">04 &middot; Tech stack</p>
+  <h2>What we're using, and why</h2>
+  <table>
+    <tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+    <tr><td>Frontend</td><td>React + Vite + TypeScript</td><td class="muted">Fast dev server, simple static build, types catch API mistakes</td></tr>
+    <tr><td>Backend</td><td>Python + FastAPI</td><td class="muted">Easy to learn, automatic API docs at <code>/docs</code></td></tr>
+    <tr><td>Database</td><td>MySQL + SQLAlchemy + Alembic</td><td class="muted">Content is relational: posts &harr; authors, events &harr; speakers</td></tr>
+    <tr><td>Images</td><td>Cloudflare R2</td><td class="muted">S3-compatible, free egress</td></tr>
+    <tr><td>Hosting</td><td>Vercel (API), GitHub Pages (site)</td><td class="muted">Free tiers; the site moves to Vercel later</td></tr>
+  </table>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Tech stack</span></div>
+</section>
+
+<!-- 10. New features -->
+<section class="slide">
+  <p class="eyebrow">04 &middot; New design &amp; features</p>
+  <h2>What changes for the team</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Admin dashboard</h3><p>Login with admin and editor roles. No HTML editing.</p></div>
+    <div class="card"><h3>Markdown editor</h3><p>Write posts with a live preview, drafts and a publish button.</p></div>
+    <div class="card"><h3>Image uploads</h3><p>Drag in a photo, add alt text, done.</p></div>
+    <div class="card"><h3>Automatic event status</h3><p>Upcoming and Past are worked out from the date.</p></div>
+    <div class="card"><h3>Contact inbox</h3><p>Real form with spam protection, plus new / read / replied tracking.</p></div>
+    <div class="card"><h3>Projects showcase</h3><p>A new public section for member research and hackathon work.</p></div>
+  </div>
+  <p class="lead" style="margin-top:30px; font-size:25px"><span class="tag tag--green">Design</span> Same look as today: the current stylesheet is ported, not redesigned.</p>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>New features</span></div>
+</section>
+
+<!-- 11. Roadmap -->
+<section class="slide">
+  <p class="eyebrow">05 &middot; Roadmap</p>
+  <h2>Seven milestones, 28 issues</h2>
+  <div class="road">
+    <div class="ms ms--first"><span class="k">M0</span><b>Foundations</b><span class="c">8<small>issues</small></span></div>
+    <div class="ms"><span class="k">M1</span><b>Org profile</b><span class="c">3<small>issues</small></span></div>
+    <div class="ms"><span class="k">M2</span><b>Events</b><span class="c">3<small>issues</small></span></div>
+    <div class="ms"><span class="k">M3</span><b>Blog</b><span class="c">3<small>issues</small></span></div>
+    <div class="ms"><span class="k">M4</span><b>Contact</b><span class="c">3<small>issues</small></span></div>
+    <div class="ms"><span class="k">M5</span><b>Projects</b><span class="c">3<small>issues</small></span></div>
+    <div class="ms"><span class="k">M6</span><b>Migrate &amp; launch</b><span class="c">5<small>issues</small></span></div>
+  </div>
+  <p class="lead" style="margin-top:34px; font-size:25px">M0 must land first. The current site stays live until the cutover in M6, so nothing breaks while we build.</p>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Roadmap</span></div>
+</section>
+
+<!-- 12. Split -->
+<section class="slide">
+  <p class="eyebrow">05 &middot; How work is split</p>
+  <h2>Every feature = three issues</h2>
+  <div class="pipe">
+    <div class="card card--accent"><span class="tag">area:backend</span><h3>1. API</h3><p>Database table, migration, endpoints, tests</p><p style="margin-top:14px; font-family:var(--mono); font-size:20px; color:var(--coral)">e.g. #12 Events API</p></div>
+    <div class="arrowcell">&rarr;</div>
+    <div class="card"><span class="tag">area:admin</span><h3>2. Admin UI</h3><p>List, create/edit form, delete, publish</p><p style="margin-top:14px; font-family:var(--mono); font-size:20px; color:var(--coral)">e.g. #13 Events admin</p></div>
+    <div class="arrowcell">&rarr;</div>
+    <div class="card"><span class="tag">area:frontend</span><h3>3. Public page</h3><p>Reads from the API, matches the current design</p><p style="margin-top:14px; font-family:var(--mono); font-size:20px; color:var(--coral)">e.g. #14 Events pages</p></div>
+  </div>
+  <p class="lead" style="margin-top:40px; font-size:26px">Once the API shape is agreed, the admin and public issues can run in parallel, so three people can work on one feature at once.</p>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>How work is split</span></div>
+</section>
+
+<!-- 13. How to contribute -->
+<section class="slide">
+  <p class="eyebrow">05 &middot; How to contribute</p>
+  <h2>From issue to merged PR</h2>
+  <div class="steps">
+    <div class="step"><span class="n">Step 1</span><b>Read the docs</b><p><code>docs/cms/</code>: start with README and architecture</p></div>
+    <div class="step"><span class="n">Step 2</span><b>Pick an issue</b><p>One whose &ldquo;Depends on&rdquo; issues are closed</p></div>
+    <div class="step"><span class="n">Step 3</span><b>Claim it</b><p>Comment on the issue; a maintainer assigns you</p></div>
+    <div class="step"><span class="n">Step 4</span><b>Branch</b><p><code>feature/12-events-api</code>: prefix, issue number, short name</p></div>
+    <div class="step"><span class="n">Step 5</span><b>Open a small PR</b><p>One issue per PR, with <code>Closes #12</code> in the description</p></div>
+    <div class="step"><span class="n">Step 6</span><b>Review &amp; merge</b><p>Done when every acceptance criterion is checked</p></div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>How to contribute</span></div>
+</section>
+
+<!-- 14. Conventions -->
+<section class="slide">
+  <p class="eyebrow">05 &middot; Conventions</p>
+  <h2>Keeping it consistent</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>Commit messages</h3>
+      <p style="font-family:var(--mono); font-size:20px; color:var(--ink); line-height:1.8">feat(events): Add CRUD API<br/>fix(blog): Handle missing cover<br/>docs(cms): Add R2 upload flow</p>
+    </div>
+    <div class="card">
+      <h3>Labels</h3>
+      <p><span class="tag">area:backend</span><span class="tag">area:frontend</span><span class="tag">area:admin</span><span class="tag">area:infra</span><span class="tag tag--grey">module:events</span><span class="tag tag--grey">module:blog</span><span class="tag tag--green">good first issue</span></p>
+    </div>
+    <div class="card">
+      <h3>Every issue has</h3>
+      <p>Context, scope, out of scope, an acceptance checklist, dependencies and links to the docs.</p>
+    </div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Conventions</span></div>
+</section>
+
+<!-- 15. Start here -->
+<section class="slide">
+  <p class="eyebrow">06 &middot; Issues</p>
+  <h2>Start here: M0 Foundations</h2>
+  <div class="issues">
+    <div class="issue"><span class="id">#1</span><span>Monorepo scaffold <span class="tag tag--green">good first issue</span></span></div>
+    <div class="issue"><span class="id">#2</span><span>Backend skeleton (FastAPI)</span></div>
+    <div class="issue"><span class="id">#3</span><span>Database layer (SQLAlchemy, Alembic)</span></div>
+    <div class="issue"><span class="id">#4</span><span>Auth: login, roles, JWT</span></div>
+    <div class="issue"><span class="id">#5</span><span>Media: R2 image uploads</span></div>
+    <div class="issue"><span class="id">#6</span><span>Frontend skeleton (React + Vite)</span></div>
+    <div class="issue"><span class="id">#7</span><span>Admin shell and shared components</span></div>
+    <div class="issue"><span class="id">#8</span><span>CI checks on pull requests</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:40px">
+    <div><div class="bigstat">28</div><p>issues open</p></div>
+    <div><div class="bigstat">0</div><p>claimed so far: pick one today</p></div>
+    <div><div class="bigstat">#29</div><p>tracking epic</p></div>
+  </div>
+  <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Issues</span></div>
+</section>
+
+<!-- 16. Next steps -->
+<section class="slide slide--dark">
+  <p class="eyebrow">06 &middot; Next steps</p>
+  <h2>This week</h2>
+  <div class="grid g2" style="gap:60px">
+    <ul class="list" style="color:#fff">
+      <li>Claim an M0 issue<small style="color:#C9CDD3">#1 first, then the backend and frontend skeletons in parallel</small></li>
+      <li>Read <code>docs/cms/</code><small style="color:#C9CDD3">Architecture, data model, API, setup</small></li>
+      <li>Ask questions on the issue<small style="color:#C9CDD3">So answers stay with the work</small></li>
+    </ul>
+    <div>
+      <p class="eyebrow" style="margin-bottom:14px">Links</p>
+      <p style="font-family:var(--mono); font-size:22px; line-height:2; color:#fff">
+        docs/cms/README.md<br/>
+        docs/cms/roadmap.md<br/>
+        GitHub &rarr; Issues &rarr; Epic #29
+      </p>
+    </div>
+  </div>
+  <h2 style="margin-top:auto; margin-bottom:30px; font-size:72px">Questions?</h2>
+  <div class="foot"><span>ASICA Website Update</span><span>Thank you</span></div>
+</section>
+
+</div></div>
+
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter"></div>
+<div class="hint">&larr; &rarr; to navigate &middot; F fullscreen</div>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var progress = document.getElementById('progress');
+  var counter = document.getElementById('counter');
+  var i = 0;
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(el, k){ el.classList.toggle('is-active', k === i); });
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.addEventListener('keydown', function(e){
+    if (['ArrowRight','PageDown',' ','Enter'].indexOf(e.key) > -1){ e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft','PageUp','Backspace'].indexOf(e.key) > -1){ e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F'){
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+  document.addEventListener('click', function(e){
+    if (e.target.closest('a')) return;
+    show(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1);
+  });
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function(){ var n = parseInt(location.hash.slice(1), 10); if (n) show(n - 1); });
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
