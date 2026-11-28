@@ -50,7 +50,8 @@ Why these choices: see [architecture.md](architecture.md#decisions).
 | Doc | What's inside |
 |-----|---------------|
 | [architecture.md](architecture.md) | System diagram, folder layout, hosting constraints, auth, image uploads, environment variables |
-| [data-model.md](data-model.md) | Every table, column and relationship |
+| [../data-model/](../data-model/README.md) | Every table, column and relationship, with the ER diagram |
+| [../diagrams/](../diagrams/DIAGRAMS.md) | Architecture, planning and UML diagrams |
 | [api.md](api.md) | REST conventions and the endpoint list for each module |
 | [setup.md](setup.md) | How to run everything locally (target state) |
 | [roadmap.md](roadmap.md) | Milestones, the ordered issue list and the cutover plan |

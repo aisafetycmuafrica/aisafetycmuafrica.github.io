@@ -17,7 +17,7 @@ tool config, AI instruction, and PR checklist item traces back to a rule defined
 cutover (see [roadmap](cms/roadmap.md#cutover-plan)): content fixes only, no new code.
 
 Related docs: [CMS overview](cms/README.md), [architecture](cms/architecture.md),
-[data model](cms/data-model.md), [API](cms/api.md), [setup](cms/setup.md).
+[data model](data-model/README.md), [diagrams](diagrams/DIAGRAMS.md), [API](cms/api.md), [setup](cms/setup.md).
 
 ---
 
@@ -294,7 +294,8 @@ Closes #
 - `README.md` (root): what the project is and how to install, configure, run and test it
 - [`docs/cms/api.md`](cms/api.md): every endpoint with its request, response and status
   codes (FastAPI's `/docs` is generated from the code and must agree with it)
-- [`docs/cms/data-model.md`](cms/data-model.md): the tables and their constraints
+- [`docs/data-model/`](data-model/README.md): the tables and their constraints, with the ER diagram
+- [`docs/diagrams/`](diagrams/DIAGRAMS.md): architecture, planning and UML diagrams (PlantUML source + PNG); a PR that changes the design updates the matching diagram
 - Design decisions are recorded with their reason in
   [`docs/cms/architecture.md#decisions`](cms/architecture.md#decisions)
 - Docs change in the same PR as the code they describe

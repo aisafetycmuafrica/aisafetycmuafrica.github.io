@@ -1,0 +1,36 @@
+@startuml public-visitor
+' What anyone can do on the public site, without logging in.
+!include ../_theme.iuml
+title Use cases: public visitor
+left to right direction
+
+actor "Visitor" as v
+actor "Cloudflare Turnstile" as ts <<system>>
+actor "Airtable" as at <<system>>
+
+rectangle "ASICA public site" {
+  usecase "Read about ASICA,\nmission and team" as UC1
+  usecase "Browse programs" as UC2
+  usecase "View upcoming and past events" as UC3
+  usecase "Read event details\nand speakers" as UC3b
+  usecase "Read blog recaps" as UC4
+  usecase "Filter posts by tag" as UC4b
+  usecase "Browse projects" as UC5
+  usecase "Send a contact message" as UC6
+  usecase "Pass bot check" as UC6b
+  usecase "Apply to a program /\njoin mailing list" as UC7
+}
+
+v --> UC1
+v --> UC2
+v --> UC3
+v --> UC4
+v --> UC5
+v --> UC6
+v --> UC7
+UC3b .> UC3 : <<extend>>
+UC4b .> UC4 : <<extend>>
+UC6 .> UC6b : <<include>>
+UC6b -- ts
+UC7 -- at
+@enduml

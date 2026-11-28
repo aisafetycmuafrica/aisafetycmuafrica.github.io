@@ -1,0 +1,42 @@
+@startuml staff-admin
+' What logged-in staff can do. Admin inherits everything an editor can do.
+!include ../_theme.iuml
+title Use cases: editors and admins
+left to right direction
+
+actor "Editor" as ed
+actor "Admin" as ad
+ad -|> ed
+actor "Cloudflare R2" as r2 <<system>>
+
+rectangle "ASICA admin dashboard" {
+  usecase "Log in / log out" as L
+  usecase "Change own password" as P
+  usecase "Manage events\nand speakers" as E
+  usecase "Write, publish and\nunpublish blog posts" as B
+  usecase "Manage projects\nand members" as PR
+  usecase "Manage team members\nand programs" as T
+  usecase "Read contact inbox,\nset status and notes" as C
+  usecase "Upload images\nwith alt text" as M
+  usecase "Edit organization profile\nand social links" as O
+  usecase "Invite, change role,\ndeactivate users" as U
+  usecase "Delete content, media\nand messages" as D
+}
+
+ed --> L
+ed --> P
+ed --> E
+ed --> B
+ed --> PR
+ed --> T
+ed --> C
+ed --> M
+ad --> O
+ad --> U
+ad --> D
+E .> M : <<include>>
+B .> M : <<include>>
+PR .> M : <<include>>
+T .> M : <<include>>
+M -- r2
+@enduml

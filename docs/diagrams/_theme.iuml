@@ -1,0 +1,29 @@
+' Shared look for all ASICA diagrams. Include with: !include ../_theme.iuml
+' Smetana is PlantUML's built-in layout engine, so diagrams render without Graphviz.
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Inter"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam ArrowColor #231F20
+skinparam ArrowFontColor #6D6E71
+skinparam ArrowFontSize 12
+skinparam NoteBackgroundColor #F2F2F2
+skinparam NoteBorderColor #D9D9D9
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #231F20
+skinparam ClassHeaderBackgroundColor #FBE3E8
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #231F20
+skinparam PackageBorderColor #6D6E71
+skinparam ActorBorderColor #C41230
+skinparam UsecaseBorderColor #231F20
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #231F20
+skinparam SequenceLifeLineBorderColor #6D6E71
+skinparam SequenceGroupBorderColor #C41230
+skinparam DatabaseBackgroundColor #FFFFFF
+skinparam TitleFontSize 18
+skinparam TitleFontColor #231F20

@@ -1,0 +1,43 @@
+@startuml auth-login
+' Staff login and a protected request.
+!include ../_theme.iuml
+title Admin login and an authenticated request
+autonumber
+
+actor "Editor" as u
+participant "Admin UI\n(LoginPage)" as ui
+participant "api/auth.ts" as client
+participant "POST /auth/login\n(auth_router)" as r
+participant "security\nservices" as sec
+database "MySQL\nusers" as db
+
+u -> ui : enter email + password
+ui -> client : login(email, password)
+client -> r : POST /api/v1/auth/login
+r -> db : SELECT user by email
+alt user found, active, password ok
+  r -> sec : verify_password()
+  sec --> r : true
+  r -> sec : create_access_token(user)
+  sec --> r : JWT (exp 60 min)
+  r -> db : UPDATE last_login_at
+  r --> client : 200 {access_token, expires_in, user}
+  client --> ui : store token (memory + sessionStorage)
+  ui --> u : redirect to /admin
+else wrong email/password or inactive
+  r --> client : 401 {error: unauthorized}
+  ui --> u : "Email or password is incorrect."
+end
+
+== Later: any admin request ==
+ui -> r : GET /api/v1/admin/events\nAuthorization: Bearer <JWT>
+r -> sec : decode_access_token() via get_current_user
+alt token valid and role allowed
+  r --> ui : 200 data
+else expired or invalid
+  r --> ui : 401
+  ui --> u : back to login
+else role not allowed (editor on admin-only route)
+  r --> ui : 403
+end
+@enduml

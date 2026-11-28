@@ -1,0 +1,33 @@
+@startuml image-upload
+' Images skip the API body limit by going straight from the browser to R2.
+!include ../_theme.iuml
+title Image upload with a presigned R2 URL
+autonumber
+
+actor "Editor" as u
+participant "ImageUpload\ncomponent" as ui
+participant "FastAPI\n/admin/media" as api
+participant "r2 service" as r2s
+participant "Cloudflare R2" as r2
+database "MySQL\nmedia" as db
+
+u -> ui : choose file, type alt text
+ui -> api : POST /presign {filename, content_type, size}
+alt type allowed and size <= 5 MB
+  api -> r2s : presign_put(uploads/2026/11/<uuid>.png)
+  r2s --> api : upload_url (valid 5 min)
+  api --> ui : 200 {upload_url, key, public_url}
+else not allowed
+  api --> ui : 422 validation_error
+  ui --> u : "Use a JPG, PNG, WebP, SVG or GIF under 5 MB."
+end
+ui -> r2 : PUT file to upload_url
+r2 --> ui : 200
+ui -> api : POST /admin/media {key, alt_text, width, height}
+api -> r2s : head(key)
+r2s -> r2 : HEAD object
+r2 --> r2s : exists, size, type
+api -> db : INSERT media
+api --> ui : 201 {id, url, alt_text}
+ui --> u : preview; form now holds media_id
+@enduml
