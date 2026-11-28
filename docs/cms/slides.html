@@ -125,6 +125,12 @@
   .bigstat{ font-family:var(--display); font-size:84px; font-weight:700; line-height:1; color:var(--coral); }
   .bigstat + p{ font-size:22px; color:var(--muted); margin-top:10px; }
 
+  .compact .card{ padding:20px 26px; }
+  .compact .card h3{ font-size:26px; margin-bottom:6px; }
+  .compact .card p{ font-size:20px; line-height:1.4; }
+  .stats-sm .bigstat{ font-size:56px; }
+  .stats-sm .bigstat + p{ font-size:19px; margin-top:6px; }
+
   /* Controls */
   .progress{ position:fixed; left:0; bottom:0; height:5px; background:var(--coral); transition:width .25s ease; z-index:5; }
   .counter{ position:fixed; right:18px; bottom:14px; font-family:var(--mono); font-size:13px; color:#aaa; z-index:5; }
@@ -207,21 +213,28 @@
 <!-- 5. Recent updates -->
 <section class="slide">
   <p class="eyebrow">03 &middot; Recent updates</p>
-  <h2>Shipped in the last weeks</h2>
-  <table>
-    <tr><th>PR</th><th>Change</th></tr>
-    <tr><td>#30</td><td>CMS migration plan and docs in <code>docs/cms/</code></td></tr>
-    <tr><td>#31</td><td>Ida Mattsson guest talk added; Jasmine Brazilek talk marked as past</td></tr>
-    <tr><td>#32 #34</td><td>New Volunteers section on the About page</td></tr>
-    <tr><td>#33</td><td>Ramsey Njema as Co-Initiative Lead &amp; Co-Founder</td></tr>
-    <tr><td>#35</td><td>Blog recaps: Week 4 Detecting Danger, Week 5 Minimising Harm</td></tr>
-  </table>
+  <h2>PR #30: the CMS plan is merged</h2>
+  <p class="lead" style="font-size:26px; margin-top:-14px; margin-bottom:30px">Everything a contributor needs before writing code now lives in <code>docs/cms/</code> on <code>main</code>.</p>
+  <div class="grid g3 compact" style="gap:18px">
+    <div class="card"><h3>README</h3><p>Goals, non-goals, stack, and how to claim an issue</p></div>
+    <div class="card"><h3>Architecture</h3><p>System diagram, folder layout, auth and roles, image uploads, hosting limits, env vars</p></div>
+    <div class="card"><h3>Data model</h3><p>Every MySQL table, column and relationship, module by module</p></div>
+    <div class="card"><h3>API</h3><p>REST conventions, errors, pagination, and the endpoints for each module</p></div>
+    <div class="card"><h3>Setup</h3><p>Running MySQL, FastAPI and Vite locally, step by step</p></div>
+    <div class="card"><h3>Roadmap</h3><p>Milestones, ordered issues with dependencies, and the cutover plan</p></div>
+  </div>
+  <div class="grid g4 stats-sm" style="margin-top:30px">
+    <div><div class="bigstat">28</div><p>issues opened, in order</p></div>
+    <div><div class="bigstat">7</div><p>milestones, M0&ndash;M6</p></div>
+    <div><div class="bigstat">10</div><p>new labels for area and module</p></div>
+    <div><div class="bigstat">#29</div><p>epic tracking it all</p></div>
+  </div>
   <div class="foot"><span><img src="../../assets/img/icon.svg" alt="" />ASICA Website Update</span><span>Recent updates</span></div>
 </section>
 
 <!-- 6. Pain points -->
 <section class="slide">
-  <p class="eyebrow">03 &middot; What those updates taught us</p>
+  <p class="eyebrow">03 &middot; Why the plan matters</p>
   <h2>Pain points we keep hitting</h2>
   <div class="grid g3">
     <div class="card card--accent"><span class="num">1</span><h3>Stale statuses</h3><p>Events kept saying &ldquo;Upcoming&rdquo; weeks after they happened. Someone has to remember to edit HTML.</p></div>
