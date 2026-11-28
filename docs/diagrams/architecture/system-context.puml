@@ -1,0 +1,26 @@
+@startuml system-context
+' C4 level 1: who uses the ASICA site and which outside systems it depends on.
+!include ../_theme.iuml
+!include <C4/C4_Context>
+LAYOUT_TOP_DOWN()
+title ASICA website: system context
+
+Person(visitor, "Visitor", "Student, speaker, partner or member of the public reading the site")
+Person(editor, "Editor", "Core team member who publishes events, posts and projects")
+Person(admin, "Admin", "Initiative lead; manages the organization profile and users")
+
+System(asica, "ASICA website + CMS", "Public site and admin dashboard for the AI Safety Initiative at CMU-Africa")
+
+System_Ext(r2, "Cloudflare R2", "Stores uploaded images")
+System_Ext(turnstile, "Cloudflare Turnstile", "Bot check on the contact form")
+System_Ext(resend, "Resend", "Sends contact-form notification emails (optional)")
+System_Ext(airtable, "Airtable", "Application and mailing-list forms (unchanged)")
+
+Rel(visitor, asica, "Reads programs, events, blog, projects; sends contact messages", "HTTPS")
+Rel(editor, asica, "Creates and publishes content", "HTTPS")
+Rel(admin, asica, "Manages profile, team and users", "HTTPS")
+Rel(asica, r2, "Signs upload URLs, serves images")
+Rel(asica, turnstile, "Verifies contact-form tokens")
+Rel(asica, resend, "Sends notifications")
+Rel(visitor, airtable, "Applies / joins mailing list", "link")
+@enduml

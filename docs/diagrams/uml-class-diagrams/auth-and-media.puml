@@ -1,0 +1,76 @@
+@startuml auth-and-media
+' Staff accounts, roles, JWT handling and the media library.
+!include ../_theme.iuml
+title Auth and media
+hide empty members
+
+enum Role {
+  admin
+  editor
+}
+
+class User {
+  id
+  email : unique
+  full_name
+  password_hash : argon2
+  role : Role
+  is_active
+  last_login_at
+}
+
+class TokenPayload <<schema>> {
+  sub : user id
+  role : Role
+  exp : now + JWT_EXPIRES_MINUTES
+}
+
+class SecurityService <<service>> {
+  hash_password(plain) : str
+  verify_password(plain, hashed) : bool
+  create_access_token(user) : str
+  decode_access_token(token) : TokenPayload
+}
+
+class AuthDeps <<routers/deps.py>> {
+  get_db() : Session
+  get_current_user(token) : User
+  require_role(*roles) : Callable
+}
+
+class Media {
+  id
+  key : unique R2 object key
+  url
+  content_type
+  size_bytes
+  width, height
+  alt_text : required
+}
+
+class R2Service <<service>> {
+  presign_put(key, content_type) : str
+  head(key) : ObjectInfo
+  delete(key) : None
+}
+
+class MediaServices <<service>> {
+  presign_upload(filename, content_type, size) : PresignResponse
+  register_upload(key, alt_text) : Media
+  delete_media(media_id) : None
+}
+
+User "1" -- "0..*" Media : uploaded_by
+User ..> Role
+AuthDeps ..> SecurityService : decodes JWT
+AuthDeps ..> User : loads
+SecurityService ..> TokenPayload : creates / reads
+MediaServices ..> R2Service
+MediaServices ..> Media : creates / deletes
+
+note right of MediaServices
+  Rejects types other than jpeg, png, webp, svg, gif
+  and files over 5 MB (422).
+  delete_media returns 409 if the image is still used.
+end note
+@enduml

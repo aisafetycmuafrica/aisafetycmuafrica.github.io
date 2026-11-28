@@ -1,0 +1,35 @@
+@startuml events-listing
+' Public events page: upcoming/past is computed, so statuses never go stale.
+!include ../_theme.iuml
+title Public events page with computed status
+autonumber
+
+actor "Visitor" as v
+participant "Events page" as ui
+participant "FastAPI\nGET /events" as api
+participant "event_services" as svc
+database "MySQL\nevents" as db
+
+v -> ui : open /events
+par upcoming
+  ui -> api : GET /events?when=upcoming
+  api -> svc : list_public("upcoming")
+  svc -> db : published events where starts_at >= now\nor starts_at is null (date_label only)
+  svc -> svc : sort ascending
+else past
+  ui -> api : GET /events?when=past
+  api -> svc : list_public("past")
+  svc -> db : published events where starts_at < now
+  svc -> svc : sort descending
+end
+loop each event
+  svc -> svc : display_status(event, now)
+  note right
+    status_override set -> use it (open / closed / cancelled)
+    else starts_at in future or null -> upcoming
+    else -> past
+  end note
+end
+api --> ui : 200 {items with display_status}
+ui --> v : "Coming up" and "Past" lists with badges
+@enduml

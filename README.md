@@ -43,7 +43,7 @@ This site is plain HTML/CSS/JS. Contributions of all sizes are welcome.
 
 ## CMS migration (in progress)
 
-We're moving this site to a small CMS: a React + Vite frontend, a FastAPI backend, MySQL, and Cloudflare R2 for images. Start with **[docs/cms/](docs/cms/README.md)**: architecture, data model, API, local setup, and the [roadmap](docs/cms/roadmap.md) with ordered issues. Progress is tracked in the [epic issue](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/issues/29).
+We're moving this site to a small CMS: a React + Vite frontend, a FastAPI backend, MySQL, and Cloudflare R2 for images. Start with **[docs/cms/](docs/cms/README.md)**: architecture, data model, API, local setup, and the [roadmap](docs/cms/roadmap.md) with ordered issues. Before writing code, read the **[coding standards](docs/CODING_STANDARDS.md)**. Progress is tracked in the [epic issue](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/issues/29).
 
 Until cutover, the static site below stays the live site.
 

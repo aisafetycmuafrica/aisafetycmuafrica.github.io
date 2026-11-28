@@ -1,0 +1,27 @@
+@startuml containers
+' C4 level 2: the deployable pieces and how they talk.
+!include ../_theme.iuml
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+title ASICA website: containers
+
+Person(user, "Visitor / Editor / Admin")
+
+System_Boundary(asica, "ASICA website + CMS") {
+  Container(spa, "Web app", "React 18, TypeScript, Vite", "Public pages and /admin dashboard; static build")
+  Container(api, "API", "Python 3.12, FastAPI", "REST /api/v1: public reads, admin CRUD, auth, presigned uploads")
+  ContainerDb(db, "Database", "MySQL 8", "Organization, team, programs, events, posts, projects, contact messages, media, users")
+}
+
+System_Ext(r2, "Cloudflare R2", "Image bucket")
+System_Ext(turnstile, "Cloudflare Turnstile", "Bot check")
+System_Ext(resend, "Resend", "Email")
+
+Rel(user, spa, "Uses", "HTTPS")
+Rel(spa, api, "JSON requests, Bearer JWT for admin", "HTTPS")
+Rel(api, db, "Reads and writes", "SQLAlchemy / PyMySQL, TLS")
+Rel(api, r2, "Presigns PUT URLs, HEAD and DELETE objects", "S3 API")
+Rel(user, r2, "Uploads image with presigned URL; loads images", "HTTPS")
+Rel(api, turnstile, "siteverify", "HTTPS")
+Rel(api, resend, "Send notification", "HTTPS")
+@enduml

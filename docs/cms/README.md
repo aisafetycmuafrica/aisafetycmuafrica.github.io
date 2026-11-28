@@ -50,33 +50,35 @@ Why these choices: see [architecture.md](architecture.md#decisions).
 | Doc | What's inside |
 |-----|---------------|
 | [architecture.md](architecture.md) | System diagram, folder layout, hosting constraints, auth, image uploads, environment variables |
-| [data-model.md](data-model.md) | Every table, column and relationship |
+| [../data-model/](../data-model/README.md) | Every table, column and relationship, with the ER diagram |
+| [../diagrams/](../diagrams/DIAGRAMS.md) | Architecture, planning and UML diagrams |
 | [api.md](api.md) | REST conventions and the endpoint list for each module |
 | [setup.md](setup.md) | How to run everything locally (target state) |
 | [roadmap.md](roadmap.md) | Milestones, the ordered issue list and the cutover plan |
+| [../CODING_STANDARDS.md](../CODING_STANDARDS.md) | Code quality rules: naming, testing, secrets, Git and PRs |
 | [slides.html](slides.html) | Presentation deck: site update, the new CMS and how to contribute (open in a browser; arrow keys to navigate) |
 
 ## How to contribute
 
-1. Read this README and [architecture.md](architecture.md) first.
+1. Read this README, [architecture.md](architecture.md) and the [coding standards](../CODING_STANDARDS.md) first.
 2. Open [roadmap.md](roadmap.md) and pick an issue whose **dependencies are closed**. Work roughly in milestone order: M0 must land before the modules.
 3. **Comment on the issue to claim it** before you start. A maintainer will assign you.
-4. Create a branch named `<type>/<issue-number>-<short-name>`, e.g. `feat/12-events-api`.
+4. Create a branch named `<prefix>/<issue-number>-<short-name>`, e.g. `feature/12-events-api` (prefixes: `feature/`, `fix/`, `chore/`, `docs/`).
 5. Keep the PR focused on one issue. Include `Closes #<number>` in the PR description.
 6. Each issue lists acceptance criteria. Your PR is ready when all of them are checked.
 7. Follow the general contribution flow in the [root README](../../README.md#ways-to-contribute).
 
 ### Commit messages
 
-We use [Conventional Commits](https://www.conventionalcommits.org/) with a scope, matching the existing history:
+We use [Conventional Commits](https://www.conventionalcommits.org/) with a scope and an imperative subject, matching the existing history:
 
 ```
-feat(events): add events CRUD endpoints
-fix(blog): handle missing cover image
-docs(cms): document R2 upload flow
+feat(events): Add events CRUD endpoints
+fix(blog): Handle missing cover image
+docs(cms): Document R2 upload flow
 ```
 
-Common scopes: `backend`, `frontend`, `admin`, `infra`, `org`, `events`, `blog`, `contact`, `projects`, `cms`.
+The full rules (types, scopes, length, PR template, review and merge policy) are in [CODING_STANDARDS.md](../CODING_STANDARDS.md#git-and-pull-request-standards).
 
 ### Labels
 
