@@ -53,8 +53,8 @@ aisafetycmuafrica.github.io/
 ├── docs/cms/                      # these docs
 ├── docker-compose.yml             # local MySQL (+ Adminer)
 ├── .github/workflows/
-│   ├── backend-ci.yml
-│   ├── frontend-ci.yml
+│   ├── backend.yml                # lint, format, migrations, tests (MySQL service)
+│   ├── frontend.yml               # lint, typecheck, tests, build
 │   └── deploy-pages.yml           # added at cutover
 ├── backend/
 │   ├── api/index.py               # Vercel entrypoint: `from app.main import app`

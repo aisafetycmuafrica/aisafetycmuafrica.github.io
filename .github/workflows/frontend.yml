@@ -1,0 +1,91 @@
+# Author: Godwill Nkwain <gnyong@andrew.cmu.edu>
+name: Frontend
+
+on:
+  # Every pull request, with no path filter: a required check that a path filter
+  # skips stays "pending" and would block PRs that do not touch frontend/.
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-checks:
+    # Keep this name stable: branch protection refers to it as a required check.
+    name: Frontend lint and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+        with:
+          # A pull request is checked out as a merge commit whose first parent is the
+          # base branch, so two commits are enough to see what it changes.
+          fetch-depth: 2
+
+      # Skip the checks (but still pass) when a pull request does not touch frontend/
+      # or this file. Pushes to main always run them, so the Pages deploy (issue #27)
+      # can wait for this workflow. Until frontend/ exists (issue #1), the checks are
+      # skipped so CI stays green.
+      - name: Check whether the frontend changed
+        id: changes
+        working-directory: .
+        run: |
+          if [ ! -d frontend ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "frontend/ does not exist yet; frontend checks skipped." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # --no-renames lists both paths of a moved file, so moving a file out of
+          # frontend/ still counts as a frontend change.
+          changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+          if grep -qE '^(frontend/|\.github/workflows/frontend\.yml$)' <<< "$changed"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No changes under frontend/; frontend checks skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install Node 22
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        if: steps.changes.outputs.run == 'true'
+        run: npm ci
+
+      - name: Lint
+        if: steps.changes.outputs.run == 'true'
+        run: npm run lint
+
+      - name: Type-check
+        if: steps.changes.outputs.run == 'true'
+        run: npm run typecheck
+
+      - name: Run tests with coverage
+        if: steps.changes.outputs.run == 'true'
+        # The 80% threshold is set in vite.config.ts (test.coverage.thresholds).
+        run: npm test -- --coverage
+
+      - name: Build
+        if: steps.changes.outputs.run == 'true'
+        run: npm run build
