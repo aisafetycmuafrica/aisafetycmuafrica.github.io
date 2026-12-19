@@ -100,7 +100,7 @@ scaffold ─┬─ backend-skeleton ── database ── auth ── media ─
 
 ## Cutover plan
 
-1. Until cutover, the **legacy static site stays at the repo root**, and GitHub Pages keeps serving it from `main` / root. New code lives only in `frontend/` and `backend/`, so nothing the public sees changes.
+1. Until cutover, the **legacy static site stays in `legacy/`**, and the root `index.html` redirects to `legacy/index.html`. GitHub Pages keeps serving it from `main` / root. New code lives only in `frontend/` and `backend/`, so nothing the public sees changes.
 2. The API is deployed to Vercel and production content is seeded (the deploy-api and migrate-content issues).
 3. The new frontend is checked against production data with `npm run build && npm run preview` (pointed at the prod API) and in a Vercel or Pages preview.
 4. The Pages source is switched to **GitHub Actions** and `deploy-pages.yml` publishes `frontend/dist`. **Rollback:** switch the Pages source back to `main` / root.

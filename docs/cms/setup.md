@@ -77,13 +77,15 @@ npm run build && npm run preview
 
 ## 5. Legacy static site
 
-Until cutover, the original site still lives at the repo root. To view it:
+Until cutover, the original site lives in `legacy/`. To view it:
 
 ```bash
 python -m http.server 8001          # from repo root → http://localhost:8001
 ```
 
-Use it as the **visual reference** when porting pages.
+Open `http://localhost:8001/`; the root entry redirects to
+`http://localhost:8001/legacy/index.html`. Use the legacy site as the **visual
+reference** when porting pages.
 
 ## Troubleshooting
 

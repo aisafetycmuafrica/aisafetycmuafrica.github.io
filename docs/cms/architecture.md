@@ -44,12 +44,15 @@
 
 ## Repository layout (target)
 
-The repo becomes a monorepo. **The legacy static site stays at the root, untouched, until cutover** (see [roadmap.md](roadmap.md#cutover-plan)).
+The repo becomes a monorepo. **The legacy static site stays in `legacy/`,
+untouched until cutover** (see [roadmap.md](roadmap.md#cutover-plan)). The
+root `index.html` provides the route entry and redirects to
+`legacy/index.html` until the React app replaces it.
 
 ```
 aisafetycmuafrica.github.io/
-├── index.html, about.html, …      # legacy static site (removed at cutover)
-├── assets/                        # legacy assets (style.css is ported to frontend)
+├── index.html                     # route entry; redirects to legacy during migration
+├── legacy/                        # legacy static site and assets (removed at cutover)
 ├── docs/cms/                      # these docs
 ├── docker-compose.yml             # local MySQL (+ Adminer)
 ├── .github/workflows/
