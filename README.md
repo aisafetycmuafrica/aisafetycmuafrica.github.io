@@ -47,7 +47,11 @@ We're moving this site to a small CMS: a React + Vite frontend, a FastAPI backen
 
 Until cutover, the static site is preserved in [`legacy/`](legacy/) and the root `index.html` redirects to it.
 
-## Setup
+For the in-progress CMS bootstrap, run `docker compose up --build` and open
+`http://localhost:5173`. See the [CMS setup guide](docs/cms/setup.md) for the
+API, database, optional Adminer and development commands.
+
+## Legacy site setup
 
 No build step. From the repo root, serve the folder with any static server:
 

@@ -2,7 +2,9 @@
 
 This folder is the source of truth for moving the ASICA website from hand-edited static HTML to a small **content management system (CMS)**. The core team will then be able to update the organization profile, events, blog, contact messages and projects from an admin dashboard. No HTML editing needed.
 
-> **Status:** Planning. No application code exists yet. Every piece of work is tracked as a GitHub issue. See [roadmap.md](roadmap.md) and the [tracking epic #29](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/issues/29).
+> **Status:** Foundations in progress. A development bootstrap and Docker wiring
+> are available; CMS features are still planned. See [roadmap.md](roadmap.md)
+> and the [tracking epic #29](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/issues/29).
 
 ## Why we are doing this
 
@@ -53,7 +55,7 @@ Why these choices: see [architecture.md](architecture.md#decisions).
 | [../data-model/](../data-model/README.md) | Every table, column and relationship, with the ER diagram |
 | [../diagrams/](../diagrams/DIAGRAMS.md) | Architecture, planning and UML diagrams |
 | [api.md](api.md) | REST conventions and the endpoint list for each module |
-| [setup.md](setup.md) | How to run everything locally (target state) |
+| [setup.md](setup.md) | How to run the current development bootstrap locally |
 | [roadmap.md](roadmap.md) | Milestones, the ordered issue list and the cutover plan |
 | [../CODING_STANDARDS.md](../CODING_STANDARDS.md) | Code quality rules: naming, testing, secrets, Git and PRs |
 | [slides.html](slides.html) | Presentation deck: site update, the new CMS and how to contribute (open in a browser; arrow keys to navigate) |

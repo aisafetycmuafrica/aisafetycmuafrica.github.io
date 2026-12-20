@@ -54,7 +54,7 @@ aisafetycmuafrica.github.io/
 ├── index.html                     # route entry; redirects to legacy during migration
 ├── legacy/                        # legacy static site and assets (removed at cutover)
 ├── docs/cms/                      # these docs
-├── docker-compose.yml             # local MySQL (+ Adminer)
+├── compose.yaml                   # development frontend, API, MySQL (+ optional Adminer)
 ├── .github/workflows/
 │   ├── backend.yml                # lint, format, migrations, tests (MySQL service)
 │   ├── frontend.yml               # lint, typecheck, tests, build
