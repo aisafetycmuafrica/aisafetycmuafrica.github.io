@@ -163,6 +163,12 @@ Vercel functions cap request bodies at **4.5 MB** and have no persistent disk, s
 
 ## Environment variables
 
+The `.env.example` files include both current settings and references for
+planned features. Only `DATABASE_URL`, `CORS_ORIGINS`, `VITE_API_URL`, and
+the local Vite proxy target are used by the current bootstrap. Compose supplies
+the backend settings and proxy target; Vite also reads `frontend/.env` when
+present, with environment variables taking precedence.
+
 ### Backend (`backend/.env`, Vercel project settings)
 
 | Variable | Example | Notes |
@@ -183,6 +189,7 @@ Vercel functions cap request bodies at **4.5 MB** and have no persistent disk, s
 | Variable | Example |
 |----------|---------|
 | `VITE_API_URL` | `https://asica-api.vercel.app/api/v1` |
+| `VITE_PROXY_TARGET` | `http://127.0.0.1:8000` (local Vite development proxy) |
 | `VITE_TURNSTILE_SITE_KEY` | |
 
 Commit an `.env.example` for both. **Never commit real secrets.**
