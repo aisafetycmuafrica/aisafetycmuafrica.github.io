@@ -1,2 +1,14 @@
 # PlantUML jar downloaded by docs/diagrams/render.sh
 .cache/
+
+# Local application dependencies and configuration
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
