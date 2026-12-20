@@ -92,7 +92,7 @@ entry redirects to `legacy/index.html`.
 
 | Problem | Fix |
 |---------|-----|
-| A published port is in use | Stop the conflicting service or adjust the local port mapping in `compose.yaml`. |
+| A published port is in use | Stop the conflicting service or adjust the local port mapping in `docker-compose.yaml`. |
 | Database not ready | Run `docker compose ps` and `docker compose logs db`; initial MySQL setup can take time. |
 | Health endpoint returns 503 | Check the database logs and the `DATABASE_URL` used by the backend. |
 | Browser cannot reach the API | Check `docker compose logs frontend backend` and the Vite proxy target. |
