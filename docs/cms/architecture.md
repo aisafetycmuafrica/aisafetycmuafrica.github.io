@@ -44,14 +44,20 @@
 
 ## Repository layout (target)
 
-The repo becomes a monorepo. **The legacy static site stays at the root, untouched, until cutover** (see [roadmap.md](roadmap.md#cutover-plan)).
+The repo becomes a monorepo. **The legacy static site stays in `legacy/`,
+untouched until cutover** (see [roadmap.md](roadmap.md#cutover-plan)). The
+root `index.html` provides the route entry and redirects to
+`legacy/index.html` until the React app replaces it. Copies of the original
+pages and assets remain at their old root paths for existing links; keep them
+in sync with `legacy/` for content fixes.
 
 ```
 aisafetycmuafrica.github.io/
-├── index.html, about.html, …      # legacy static site (removed at cutover)
-├── assets/                        # legacy assets (style.css is ported to frontend)
+├── index.html                     # route entry; redirects to legacy during migration
+├── about.html, assets/, …         # compatibility copies of original static URLs
+├── legacy/                        # legacy static site and assets (removed at cutover)
 ├── docs/cms/                      # these docs
-├── docker-compose.yml             # local MySQL (+ Adminer)
+├── docker-compose.yaml            # development frontend, API, MySQL (+ optional Adminer)
 ├── .github/workflows/
 │   ├── backend.yml                # lint, format, migrations, tests (MySQL service)
 │   ├── frontend.yml               # lint, typecheck, tests, build
@@ -160,6 +166,12 @@ Vercel functions cap request bodies at **4.5 MB** and have no persistent disk, s
 
 ## Environment variables
 
+The `.env.example` files include both current settings and references for
+planned features. Only `DATABASE_URL`, `CORS_ORIGINS`, `VITE_API_URL`, and
+the local Vite proxy target are used by the current bootstrap. Compose supplies
+the backend settings and proxy target; Vite also reads `frontend/.env` when
+present, with environment variables taking precedence.
+
 ### Backend (`backend/.env`, Vercel project settings)
 
 | Variable | Example | Notes |
@@ -180,6 +192,7 @@ Vercel functions cap request bodies at **4.5 MB** and have no persistent disk, s
 | Variable | Example |
 |----------|---------|
 | `VITE_API_URL` | `https://asica-api.vercel.app/api/v1` |
+| `VITE_PROXY_TARGET` | `http://127.0.0.1:8000` (local Vite development proxy) |
 | `VITE_TURNSTILE_SITE_KEY` | |
 
 Commit an `.env.example` for both. **Never commit real secrets.**

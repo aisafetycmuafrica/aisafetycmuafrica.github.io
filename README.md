@@ -16,11 +16,11 @@ Start with Fundamentals; a research pipeline opens as you go further.
 
 | Program | Level |
 |---------|--------|
-| [AI Alignment Fundamentals](programs/alignment-fundamentals.html) | Fundamentals |
-| [Research Fellowship](programs/research-fellowship.html) | Post-Fundamentals |
-| [Research Scholars](programs/research-scholars.html) | Invite-only |
-| [AI Safety Seminar](programs/seminar.html) | Ongoing |
-| [Hackathon](programs/hackathon.html) | Once a semester |
+| [AI Alignment Fundamentals](legacy/programs/alignment-fundamentals.html) | Fundamentals |
+| [Research Fellowship](legacy/programs/research-fellowship.html) | Post-Fundamentals |
+| [Research Scholars](legacy/programs/research-scholars.html) | Invite-only |
+| [AI Safety Seminar](legacy/programs/seminar.html) | Ongoing |
+| [Hackathon](legacy/programs/hackathon.html) | Once a semester |
 
 Work spans research (evaluations, red-teaming, alignment), education (Fundamentals → capstone), and events (Seminar + hackathon).
 
@@ -45,9 +45,13 @@ This site is plain HTML/CSS/JS. Contributions of all sizes are welcome.
 
 We're moving this site to a small CMS: a React + Vite frontend, a FastAPI backend, MySQL, and Cloudflare R2 for images. Start with **[docs/cms/](docs/cms/README.md)**: architecture, data model, API, local setup, and the [roadmap](docs/cms/roadmap.md) with ordered issues. Before writing code, read the **[coding standards](docs/CODING_STANDARDS.md)**. Progress is tracked in the [epic issue](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/issues/29).
 
-Until cutover, the static site below stays the live site.
+Until cutover, the static site is preserved in [`legacy/`](legacy/) and the root `index.html` redirects to it.
 
-## Setup
+For the in-progress CMS bootstrap, run `docker compose up --build` and open
+`http://localhost:5173`. See the [CMS setup guide](docs/cms/setup.md) for the
+API, database, optional Adminer and development commands.
+
+## Legacy site setup
 
 No build step. From the repo root, serve the folder with any static server:
 
@@ -59,6 +63,6 @@ python -m http.server 8000
 npx serve .
 ```
 
-Open `http://localhost:8000`.
+Open `http://localhost:8000`, which redirects to `http://localhost:8000/legacy/index.html`.
 
 **Deploy:** push to GitHub → Settings → Pages → source `main` / root. Relative links work the same locally and on Pages (or any other static host).

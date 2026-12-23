@@ -1,4 +1,5 @@
 # Author: Godwill Nkwain <gnyong@andrew.cmu.edu>
+# Contributors: Ramsey Njema <rnjema@andrew.cmu.edu>
 name: Backend
 
 on:
@@ -108,9 +109,11 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         run: ruff format --check .
 
-      - name: Apply migrations
+      # Issue #3 adds Alembic and must restore the migration check.
+      - name: Note deferred migrations
         if: steps.changes.outputs.run == 'true'
-        run: alembic upgrade head
+        run: |
+          echo "Migration checks are deferred until issue #3 adds Alembic." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run tests with coverage
         if: steps.changes.outputs.run == 'true'

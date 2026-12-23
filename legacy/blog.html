@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blog | ASICA</title>
+    <meta
+      name="description"
+      content="Capstone write-ups, hackathon findings, and event recaps from the ASICA community."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+<link rel="icon" type="image/svg+xml" href="assets/img/icon.svg">
+<link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+  </head>
+  <body>
+    <header class="nav" id="top">
+      <div class="nav__inner">
+        <a class="nav__brand" href="index.html">
+      <img class="nav__brand-icon" src="assets/img/icon.svg" alt="ASICA logo" width="34" height="34">
+          <span class="nav__brand-text">
+      <span class="nav__mark">ASICA<span class="nav__dot">.</span></span>
+            <span class="nav__brand-tag">AI Safety Initiative at <span style="color:var(--coral); font-weight:700;">CMU-Africa</span></span>
+      </span>
+        </a>
+        <div class="nav__right">
+          <nav class="nav__links" aria-label="Primary">
+            <a href="index.html" class="">Home</a>
+            <a href="about.html" class="">About</a>
+            <details class="nav__dropdown">
+              <summary>Programs <span class="chev"></span></summary>
+              <div class="nav__dropdown-menu">
+                <a href="programs/alignment-fundamentals.html"
+                  >AI Alignment Fundamentals<span class="menu-tag"
+                    >Fundamentals</span
+                  ></a
+                >
+                <a href="programs/research-fellowship.html"
+                  >Research Fellowship<span class="menu-tag"
+                    >Post-Fundamentals</span
+                  ></a
+                >
+                <a href="programs/research-scholars.html"
+                  >Research Scholars<span class="menu-tag">Invite-only</span></a
+                >
+                <a href="programs/seminar.html"
+                  >AI Safety Seminar<span class="menu-tag">Ongoing</span></a
+                >
+                <a href="programs/hackathon.html"
+                  >Hackathon<span class="menu-tag">Once a semester</span></a
+                >
+              </div>
+            </details>
+            <a href="get-involved.html" class="">Get Involved</a>
+            <a href="events.html" class="">Events</a>
+            <a href="blog.html" class="is-current">Blog</a>
+          </nav>
+          <a class="btn btn--small btn--solid nav__join" href="#join"
+            >Join Community</a
+          >
+        </div>
+        <button
+          class="nav__burger"
+          id="burger"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <nav class="nav__mobile" id="mobileNav" aria-label="Mobile">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <details>
+          <summary>Programs</summary>
+          <div>
+            <a href="programs/alignment-fundamentals.html"
+              >AI Alignment Fundamentals</a
+            >
+            <a href="programs/research-fellowship.html">Research Fellowship</a>
+            <a href="programs/research-scholars.html">Research Scholars</a>
+            <a href="programs/seminar.html">AI Safety Seminar</a>
+            <a href="programs/hackathon.html">Hackathon</a>
+          </div>
+        </details>
+        <a href="get-involved.html">Get Involved</a>
+        <a href="events.html">Events</a>
+        <a href="blog.html">Blog</a>
+        <a class="btn btn--small btn--solid nav__join-mobile" href="#join"
+          >Join Community</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section class="hero hero--page">
+        <div class="hero__inner">
+          <p class="eyebrow">Blog</p>
+          <h1 class="hero__headline hero__headline--sm">
+            Notes from the community
+          </h1>
+          <p class="hero__sub">
+            Capstone write-ups, hackathon findings, and event recaps will land
+            here once cohorts get underway.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="section__inner">
+          <span class="eyebrow--sm">Latest posts</span>
+          <div class="post-list">
+            <a class="post-card" href="blog/week-5-minimising-harm.html">
+              <span class="post-card__date">14 November 2026</span>
+              <h3>Week 5 — Minimising Harm</h3>
+              <p>
+                Unit 6: alignment versus control, cutting the path to harm for services people rely on, and a game about limited checking.
+              </p>
+              <span class="post-card__link">Read recap &rarr;</span>
+            </a>
+            <a class="post-card" href="blog/week-4-detecting-danger.html">
+              <span class="post-card__date">7 November 2026</span>
+              <h3>Week 4 — Detecting Danger</h3>
+              <p>
+                Unit 4: how labs test for dangerous capabilities, comparing four lab safety frameworks, and writing the framework we would want labs to follow.
+              </p>
+              <span class="post-card__link">Read recap &rarr;</span>
+            </a>
+            <a class="post-card" href="blog/week-3-training-safer-ai-models.html">
+              <span class="post-card__date">24 October 2026</span>
+              <h3>Week 3 — Training Safer AI Models</h3>
+              <p>
+                Unit 3: data filtering, learning from human feedback, and
+                scalable oversight, and the questions guiding our next
+                discussion.
+              </p>
+              <span class="post-card__link">Read recap &rarr;</span>
+            </a>
+            <a class="post-card" href="blog/week-2-why-ai-alignment.html">
+              <span class="post-card__date">17 October 2026</span>
+              <h3>Week 2 — Why AI Alignment?</h3>
+              <p>
+                A recap of Unit 2: sorting real alignment failures into outer vs
+                inner, and walking the chain of an AI catastrophe scenario.
+              </p>
+              <span class="post-card__link">Read recap &rarr;</span>
+            </a>
+            <a class="post-card" href="blog/week-1-why-ai-safety-is-hard.html">
+              <span class="post-card__date">10 October 2026</span>
+              <h3>Week 1 — Why AI Safety is Hard</h3>
+              <p>
+                A recap of our first in-person reading discussion, Unit 1: the
+                technical challenge of AI.
+              </p>
+              <span class="post-card__link">Read recap &rarr;</span>
+            </a>
+            <a class="post-card" href="blog/cohort-kickoff.html">
+              <span class="post-card__date">3 October 2026</span>
+              <h3>Cohort kickoff: 35 members start AI Alignment Fundamentals</h3>
+              <p>
+                Our first cohort is underway. What ASICA is, why safety now, and
+                the road ahead across seven units.
+              </p>
+              <span class="post-card__link">Read recap &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--dark" id="join">
+        <div class="section__inner section__inner--split">
+          <div>
+            <span class="eyebrow--sm">Stay in the loop</span>
+            <h2>Join our mailing list</h2>
+            <p class="section__intro">
+              Get notified when applications open, a speaker is confirmed, or a
+              cohort's capstones go live. No spam, unsubscribe anytime.
+            </p>
+          </div>
+          <div>
+            <div class="form-cta form-cta--dark form-cta--compact">
+              <h3>Sign up in about 30 seconds</h3>
+              <p>Opens the ASICA mailing list form in a new tab.</p>
+              <a
+                class="btn btn--solid"
+                href="https://airtable.com/apphFCw3KvU1MtTBB/pag5soW5BghUfpoMS/form"
+                target="_blank"
+                rel="noopener"
+                >Open sign-up form &#8599;</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="footer__inner">
+        <div class="footer__brand">
+          <span class="footer__mark">ASICA</span>
+          <span class="footer__brand-tag"
+            >AI Safety Initiative at <span style="color:var(--coral); font-weight:700;">CMU-Africa</span></span
+          >
+        </div>
+        <div class="footer__links">
+          <a href="about.html">About</a>
+          <a href="events.html">Events</a>
+          <a href="get-involved.html">Get Involved</a>
+          <a href="blog.html">Blog</a>
+          <a href="mailto:gnyong@andrew.cmu.edu">Email us</a>
+        </div>
+        <p class="footer__fine">
+          Piloting Fall 2026 under the CMU-Africa Research Club
+        </p>
+      </div>
+    </footer>
+    <script src="assets/script.js"></script>
+  </body>
+</html>

@@ -1,95 +1,102 @@
 # Local Development Setup
 
-> **Target state.** These steps describe how the project *will* run once the M0 Foundations issues are done (see [roadmap.md](roadmap.md#m0-foundations)). If a step doesn't work yet, the issue that adds it is probably still open. Whoever closes an M0 issue updates this file if reality differs.
+The current M0 bootstrap provides a React/Vite frontend, a FastAPI health
+endpoint and a MySQL database. The admin interface, application modules,
+migrations and production deployment are still planned; see
+[roadmap.md](roadmap.md).
 
-## Prerequisites
+## Docker development
 
-- Python 3.12+
-- Node.js 20 LTS+ and npm
-- Docker + Docker Compose (for local MySQL)
-- Git
-
-## 1. Clone and configure
+Install Docker Engine and Docker Compose. From the repository root:
 
 ```bash
-git clone https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io.git
-cd aisafetycmuafrica.github.io
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
+docker compose up --build
 ```
 
-The defaults in `.env.example` work for local development. You only need R2 and Turnstile keys if you're working on uploads or the contact form. Ask a maintainer for **dev** credentials.
+- Frontend: http://localhost:5173
+- API health: http://localhost:8000/api/v1/health
+- API documentation: http://localhost:8000/docs
+- MySQL: `127.0.0.1:3306`, database and user `asica`, password `asica`
 
-## 2. Start MySQL
+These are **local development credentials only**, not production secrets.
+The services bind published ports to localhost. Compose waits for MySQL before
+starting the backend, and the health endpoint executes a database query. The
+frontend calls `/api/v1/health` through Vite's development proxy; the proxy
+uses the `backend` service name inside Docker, not browser-side `localhost`.
+Source changes reload the frontend and backend. Frontend dependencies are
+installed from the lockfile each time its container starts.
+
+To start the optional database browser:
 
 ```bash
-docker compose up -d db adminer
+docker compose --profile tools up -d adminer
 ```
 
-- MySQL: `localhost:3306`, database `asica`, user `asica`, password `asica`
-- Adminer (DB browser): http://localhost:8080
+Open http://localhost:8080 and use server `db` and the credentials above.
+Stop services with `docker compose down`; the named MySQL volume is retained.
+To remove all development database contents, explicitly use
+`docker compose down --volumes`.
 
-## 3. Backend
+Run the current checks:
+
+```bash
+docker compose exec backend pytest
+docker compose exec backend ruff check app tests
+docker compose exec frontend npm run lint
+docker compose exec frontend npm test -- --coverage
+docker compose exec frontend npm run build
+```
+
+## Running without Docker for the apps
+
+Python 3.12+, Node.js 22.22.2+ and npm are required. You can still use Docker for
+MySQL with `docker compose up -d db`, or provide your own MySQL database.
+Copy `backend/.env.example` to `backend/.env` and adjust it if needed. The
+example uses `127.0.0.1` for the database because the API runs on the host;
+Compose supplies its own settings using the `db` service name.
+The examples also list settings for planned features; those settings are not
+used by the current bootstrap. Leave secret values empty until those features
+are implemented, and never commit real credentials.
+
+In one terminal:
 
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements-dev.txt
-
-alembic upgrade head               # create tables
-python -m app.cli create-admin --email you@example.com --name "Your Name"
-python -m app.cli seed             # optional: load content migrated from the old site
-
+set -a
+. ./.env
+set +a
 uvicorn app.main:app --reload --port 8000
 ```
 
-- API: http://localhost:8000/api/v1/health
-- Swagger docs: http://localhost:8000/docs
-
-**Common tasks:**
-
-```bash
-pytest                              # run tests (uses DATABASE_URL_TEST)
-ruff check . && ruff format .       # lint + format
-alembic revision --autogenerate -m "add events table"   # new migration (review it before committing)
-```
-
-## 4. Frontend
+In another terminal:
 
 ```bash
 cd frontend
-npm install
-npm run dev                         # http://localhost:5173
+npm ci
+npm run dev
 ```
 
-- Public site: http://localhost:5173/
-- Admin: http://localhost:5173/admin (log in with the admin you created)
+The frontend defaults to `/api/v1` and proxies `/api` to
+`http://127.0.0.1:8000`. Copy `frontend/.env.example` to `frontend/.env` to
+override those values. `VITE_API_URL` is exposed in the browser and must not
+contain secrets. Production API URLs and deployment are not yet configured.
 
-**Common tasks:**
+## Legacy static site
 
-```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run build && npm run preview
-```
-
-## 5. Legacy static site
-
-Until cutover, the original site still lives at the repo root. To view it:
-
-```bash
-python -m http.server 8001          # from repo root → http://localhost:8001
-```
-
-Use it as the **visual reference** when porting pages.
+The existing site remains the live site until cutover. From the repository
+root, run `python -m http.server 8001` and open http://localhost:8001/. The root
+entry redirects to `legacy/index.html`. Original pages and assets also remain
+at their previous paths for existing links. Keep those copies and `legacy/`
+in sync when making content fixes until cutover.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
-| `Can't connect to MySQL server` | `docker compose ps`. Wait about 20 s after the first start for MySQL to initialise. |
-| CORS error in the browser | Make sure `CORS_ORIGINS` in `backend/.env` includes `http://localhost:5173` |
-| `401` on admin pages | The token expired. Log in again. |
-| Image upload fails with a CORS error | The R2 bucket CORS rule must allow `PUT` from `http://localhost:5173` |
+| A published port is in use | Stop the conflicting service or adjust the local port mapping in `docker-compose.yaml`. |
+| Database not ready | Run `docker compose ps` and `docker compose logs db`; initial MySQL setup can take time. |
+| Health endpoint returns 503 | Check the database logs and the `DATABASE_URL` used by the backend. |
+| Browser cannot reach the API | Check `docker compose logs frontend backend` and the Vite proxy target. |
