@@ -112,7 +112,8 @@ jobs:
       # Issue #3 adds Alembic and must restore the migration check.
       - name: Note deferred migrations
         if: steps.changes.outputs.run == 'true'
-        run: echo "Migration checks are deferred until issue #3 adds Alembic." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Migration checks are deferred until issue #3 adds Alembic." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run tests with coverage
         if: steps.changes.outputs.run == 'true'
