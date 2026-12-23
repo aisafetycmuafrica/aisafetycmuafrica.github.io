@@ -42,12 +42,14 @@ Run the current checks:
 ```bash
 docker compose exec backend pytest
 docker compose exec backend ruff check app tests
+docker compose exec frontend npm run lint
+docker compose exec frontend npm test -- --coverage
 docker compose exec frontend npm run build
 ```
 
 ## Running without Docker for the apps
 
-Python 3.12+, Node.js 20+ and npm are required. You can still use Docker for
+Python 3.12+, Node.js 22.22.2+ and npm are required. You can still use Docker for
 MySQL with `docker compose up -d db`, or provide your own MySQL database.
 Copy `backend/.env.example` to `backend/.env` and adjust it if needed. The
 example uses `127.0.0.1` for the database because the API runs on the host;
@@ -86,7 +88,9 @@ contain secrets. Production API URLs and deployment are not yet configured.
 
 The existing site remains the live site until cutover. From the repository
 root, run `python -m http.server 8001` and open http://localhost:8001/. The root
-entry redirects to `legacy/index.html`.
+entry redirects to `legacy/index.html`. Original pages and assets also remain
+at their previous paths for existing links. Keep those copies and `legacy/`
+in sync when making content fixes until cutover.
 
 ## Troubleshooting
 
