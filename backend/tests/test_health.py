@@ -4,14 +4,15 @@
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 from sqlalchemy.exc import OperationalError
 
 from app.main import app
 
 
-def test_health_checks_database() -> None:
+def test_health_checks_database(db_engine: Engine) -> None:
     """A working database returns the documented health response."""
-    with TestClient(app) as client:
+    with patch.object(app.state, "engine", db_engine), TestClient(app) as client:
         response = client.get("/api/v1/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "db": "ok"}

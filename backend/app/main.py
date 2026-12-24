@@ -9,11 +9,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import Settings
+from app.core.db import engine
 
 logger = logging.getLogger(__name__)
 
@@ -58,9 +59,7 @@ def create_app() -> FastAPI:
     settings = Settings()
     app = FastAPI(title="ASICA API")
     app.state.settings = settings
-    app.state.engine = create_engine(
-        settings.database_url, pool_pre_ping=True, pool_size=2, pool_recycle=280
-    )
+    app.state.engine = engine
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
