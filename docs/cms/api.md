@@ -48,6 +48,11 @@ Every error uses one shape:
 | 422 | `validation_error` | Pydantic errors (`details` lists the fields) |
 | 429 | `rate_limited` | contact form |
 | 500 | `internal_error` | |
+| 503 | `service_unavailable` | health check cannot reach the database |
+
+Validation errors return field locations, messages and types in `details`;
+submitted values are not echoed. Unexpected server errors are logged and do
+not expose internal details.
 
 ## Auth
 

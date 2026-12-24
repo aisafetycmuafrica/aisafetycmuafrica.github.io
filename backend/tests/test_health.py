@@ -17,6 +17,13 @@ def test_health_checks_database() -> None:
     assert response.json() == {"status": "ok", "db": "ok"}
 
 
+def test_api_documentation_is_available() -> None:
+    """The local application exposes its interactive documentation."""
+    with TestClient(app) as client:
+        response = client.get("/docs")
+    assert response.status_code == 200
+
+
 def test_health_reports_database_failure() -> None:
     """A failed database connection must not report a healthy service."""
     with (
