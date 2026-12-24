@@ -1,8 +1,8 @@
 # Local Development Setup
 
 The current M0 bootstrap provides a React/Vite frontend, a FastAPI health
-endpoint and a MySQL database. The admin interface, application modules,
-migrations and production deployment are still planned; see
+endpoint, a MySQL database, and an Alembic migration baseline. The admin
+interface, application modules and production deployment are still planned; see
 [roadmap.md](roadmap.md).
 
 ## Docker development
@@ -17,6 +17,7 @@ docker compose up --build
 - API health: http://localhost:8000/api/v1/health
 - API documentation: http://localhost:8000/docs
 - MySQL: `127.0.0.1:3306`, database and user `asica`, password `asica`
+- MySQL test database: `asica_test`, created with the MySQL data volume
 
 These are **local development credentials only**, not production secrets.
 The services bind published ports to localhost. Compose waits for MySQL before
@@ -37,10 +38,25 @@ Stop services with `docker compose down`; the named MySQL volume is retained.
 To remove all development database contents, explicitly use
 `docker compose down --volumes`.
 
+The test database initialization script runs only when MySQL initializes a new
+volume. If an existing volume predates it, create `asica_test` and grant access
+to the local `asica` user before running tests. Apply schema migrations from the
+backend working directory with `alembic upgrade head`.
+For future schema changes, generate a migration candidate with
+`alembic revision --autogenerate -m "describe the schema change"`, review and
+edit its operations, then apply it with `alembic upgrade head`. Alembic's
+opaque revision IDs and `down_revision` graph establish migration identity and
+dependencies; they are not sequential release numbers. Import new model modules
+in `backend/alembic/env.py` before autogenerating so their tables are included
+in `Base.metadata`. Keep a single migration head.
+Tests use the separately provisioned database in `DATABASE_URL_TEST`; never
+point it at a database containing data you need.
+
 Run the current checks:
 
 ```bash
 docker compose exec backend pytest
+docker compose exec backend alembic upgrade head
 docker compose exec backend ruff check app tests
 docker compose exec frontend npm run lint
 docker compose exec frontend npm test -- --coverage
