@@ -54,9 +54,10 @@ MySQL with `docker compose up -d db`, or provide your own MySQL database.
 Copy `backend/.env.example` to `backend/.env` and adjust it if needed. The
 example uses `127.0.0.1` for the database because the API runs on the host;
 Compose supplies its own settings using the `db` service name.
-The examples also list settings for planned features; those settings are not
-used by the current bootstrap. Leave secret values empty until those features
-are implemented, and never commit real credentials.
+The examples also list settings for planned features; the API loads these but
+does not use them yet. Leave secret values empty until those features are
+implemented, and never commit real credentials. The backend reads its `.env`
+file automatically; environment variables take precedence.
 
 In one terminal:
 
@@ -65,9 +66,6 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-set -a
-. ./.env
-set +a
 uvicorn app.main:app --reload --port 8000
 ```
 

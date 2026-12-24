@@ -167,8 +167,9 @@ Vercel functions cap request bodies at **4.5 MB** and have no persistent disk, s
 ## Environment variables
 
 The `.env.example` files include both current settings and references for
-planned features. Only `DATABASE_URL`, `CORS_ORIGINS`, `VITE_API_URL`, and
-the local Vite proxy target are used by the current bootstrap. Compose supplies
+planned features. Backend settings are loaded by `pydantic-settings`; only
+`DATABASE_URL` and `CORS_ORIGINS` affect the current API. The frontend uses
+`VITE_API_URL` and the local Vite proxy target. Compose supplies
 the backend settings and proxy target; Vite also reads `frontend/.env` when
 present, with environment variables taking precedence.
 
