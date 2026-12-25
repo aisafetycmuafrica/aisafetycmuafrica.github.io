@@ -64,6 +64,15 @@ not expose internal details.
 | GET / POST | `/admin/users` | admin | list / invite (create) users |
 | PATCH / DELETE | `/admin/users/{id}` | admin | change role, deactivate |
 
+User creation takes `email`, `full_name`, `password` and `role` (`admin` or
+`editor`); passwords must be 12–1024 characters and are never returned.
+User listing uses the pagination format above. PATCH accepts `full_name`,
+`role` and `is_active`; DELETE deactivates rather than deletes. An admin cannot
+deactivate or demote their own account. A password change does not revoke
+already issued access tokens; they remain valid until expiry.
+Login does not yet include rate limiting; configure a rate limit before exposing
+the API publicly.
+
 ## Health
 
 | Method | Path | Role | Description |

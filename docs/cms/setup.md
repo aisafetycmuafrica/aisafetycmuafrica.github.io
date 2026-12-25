@@ -55,8 +55,9 @@ point it at a database containing data you need.
 Run the current checks:
 
 ```bash
-docker compose exec backend pytest
 docker compose exec backend alembic upgrade head
+docker compose exec backend sh -c 'DATABASE_URL="$DATABASE_URL_TEST" alembic upgrade head'
+docker compose exec backend pytest
 docker compose exec backend ruff check app tests
 docker compose exec frontend npm run lint
 docker compose exec frontend npm test -- --coverage
@@ -70,10 +71,25 @@ MySQL with `docker compose up -d db`, or provide your own MySQL database.
 Copy `backend/.env.example` to `backend/.env` and adjust it if needed. The
 example uses `127.0.0.1` for the database because the API runs on the host;
 Compose supplies its own settings using the `db` service name.
-The examples also list settings for planned features; the API loads these but
-does not use them yet. Leave secret values empty until those features are
-implemented, and never commit real credentials. The backend reads its `.env`
-file automatically; environment variables take precedence.
+The backend reads its `.env` file automatically; environment variables take
+precedence. Configure a unique random `JWT_SECRET` of at least 32 characters
+before using authentication. Never commit real credentials. Other secret
+settings are for planned features and may remain empty.
+
+After applying migrations, create the first administrator interactively:
+
+```bash
+cd backend
+python -m app.cli create-admin --email admin@example.com --name "Administrator"
+```
+
+In Compose, run this from the repository root:
+
+```bash
+docker compose exec backend python -m app.cli create-admin --email admin@example.com --name "Administrator"
+```
+
+The command prompts for a password and confirmation.
 
 In one terminal:
 
