@@ -2,19 +2,25 @@
 """Authentication and staff administration integration tests."""
 
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+from hmac import digest
+from uuid import uuid4
 
 import jwt
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import Engine
+from sqlalchemy import Engine, delete, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app import cli
 from app.core.config import Settings
 from app.core.db import get_db
 from app.main import create_app
+from app.models.login_attempt import LoginAttempt
 from app.models.user import User
 from app.services.auth import password_hasher
 
@@ -229,6 +235,94 @@ def test_missing_signing_secret_does_not_issue_token(
     make_user(db, "admin@example.com", "admin")
     client.app.state.settings.jwt_secret = None
     assert login(client, "admin@example.com").status_code == 503
+
+
+def rate_limit_key(email: str) -> bytes:
+    return digest(SECRET.encode(), f"login-rate-limit:{email}".encode(), sha256)
+
+
+def test_login_rate_limit_counts_success_and_unknown_accounts(
+    auth_context: tuple[TestClient, Session],
+) -> None:
+    client, db = auth_context
+    make_user(db, "limited@example.com", "editor")
+    for _ in range(5):
+        assert login(client, "limited@example.com").status_code == 200
+    response = login(client, "LIMITED@example.com")
+    assert response.status_code == 429
+    assert response.json()["error"]["code"] == "rate_limited"
+    assert 1 <= int(response.headers["retry-after"]) <= 900
+    for _ in range(5):
+        assert login(client, "unknown@example.com").status_code == 401
+    assert login(client, "unknown@example.com").status_code == 429
+    assert login(client, "other@example.com").status_code == 401
+
+    db.execute(
+        update(LoginAttempt)
+        .where(LoginAttempt.account_key == rate_limit_key("limited@example.com"))
+        .values(window_start=datetime.now(timezone.utc) - timedelta(minutes=16))
+    )
+    db.commit()
+    assert login(client, "limited@example.com").status_code == 200
+
+
+def test_login_rate_limit_fails_closed_when_database_unavailable(
+    auth_context: tuple[TestClient, Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, db = auth_context
+
+    def fail(*args, **kwargs):
+        raise OperationalError("query", {}, Exception("unavailable"))
+
+    monkeypatch.setattr(db, "execute", fail)
+    response = login(client, "unknown@example.com")
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "service_unavailable"
+
+
+def test_login_rate_limit_is_atomic_across_sessions(db_engine: Engine) -> None:
+    email = f"parallel-{uuid4().hex}@example.com"
+    expired_email = f"expired-{uuid4().hex}@example.com"
+    with Session(db_engine) as session:
+        session.add(
+            LoginAttempt(
+                account_key=rate_limit_key(expired_email),
+                window_start=datetime.now(timezone.utc) - timedelta(minutes=16),
+                attempts=5,
+            )
+        )
+        session.commit()
+    app = create_app()
+    app.state.settings = Settings(
+        database_url="mysql+pymysql://unused",
+        jwt_secret=SecretStr(SECRET),
+    )
+
+    def test_db() -> Iterator[Session]:
+        with Session(db_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = test_db
+
+    def attempt(_: int) -> int:
+        with TestClient(app) as client:
+            return login(client, email).status_code
+
+    try:
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            statuses = list(executor.map(attempt, range(8)))
+        assert statuses.count(401) == 5
+        assert statuses.count(429) == 3
+    finally:
+        with Session(db_engine) as session:
+            session.execute(
+                delete(LoginAttempt).where(
+                    LoginAttempt.account_key.in_(
+                        [rate_limit_key(email), rate_limit_key(expired_email)]
+                    )
+                )
+            )
+            session.commit()
 
 
 def test_create_admin_cli_hashes_password(

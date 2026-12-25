@@ -15,6 +15,7 @@ from app.schemas.auth import (
     UserRead,
 )
 from app.services.auth import create_access_token, password_hasher
+from app.services.login_rate_limit import check_login_rate_limit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -22,6 +23,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/login", response_model=LoginResponse)
 def login(data: LoginRequest, request: Request, db: DbSession) -> LoginResponse:
     email = data.email.lower()
+    check_login_rate_limit(db, email, request.app.state.settings)
     user = db.scalar(select(User).where(User.email == email))
     if user is None or not password_hasher.verify(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")

@@ -46,7 +46,7 @@ Every error uses one shape:
 | 404 | `not_found` | |
 | 409 | `conflict` | duplicate slug, media still in use |
 | 422 | `validation_error` | Pydantic errors (`details` lists the fields) |
-| 429 | `rate_limited` | contact form |
+| 429 | `rate_limited` | login or contact form |
 | 500 | `internal_error` | |
 | 503 | `service_unavailable` | health check cannot reach the database |
 
@@ -70,8 +70,13 @@ User listing uses the pagination format above. PATCH accepts `full_name`,
 `role` and `is_active`; DELETE deactivates rather than deletes. An admin cannot
 deactivate or demote their own account. A password change does not revoke
 already issued access tokens; they remain valid until expiry.
-Login does not yet include rate limiting; configure a rate limit before exposing
-the API publicly.
+Login allows five attempts per normalized email address in a 15-minute window,
+including successful attempts. This also applies to unknown addresses. Exceeding
+the limit returns `429` with a `Retry-After` header. Counters are shared through
+MySQL and store keyed identifiers rather than email addresses; expired counters
+are removed during subsequent login requests. Rotating `JWT_SECRET` resets them.
+Add IP-based edge limits before public deployment to protect against distributed
+traffic and account lockout attempts.
 
 ## Health
 
