@@ -50,7 +50,7 @@ jobs:
       DATABASE_URL: mysql+pymysql://asica:asica@127.0.0.1:3306/asica_test
       DATABASE_URL_TEST: mysql+pymysql://asica:asica@127.0.0.1:3306/asica_test
       # Throwaway value for tests only; real secrets live in Vercel and repo secrets.
-      JWT_SECRET: ci-only-not-a-secret
+      JWT_SECRET: ci-only-not-a-secret-32-characters-minimum
 
     steps:
       - name: Check out the repository
