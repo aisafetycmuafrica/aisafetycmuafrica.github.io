@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str
+    database_url_test: str | None = None
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     jwt_secret: SecretStr | None = None
     jwt_expires_minutes: int = 60

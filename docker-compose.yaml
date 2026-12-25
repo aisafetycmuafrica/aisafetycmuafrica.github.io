@@ -10,6 +10,7 @@ services:
       - "127.0.0.1:3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./backend/docker/mysql/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' > /dev/null 2>&1"]
       interval: 5s
@@ -21,6 +22,7 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: mysql+pymysql://asica:asica@db:3306/asica
+      DATABASE_URL_TEST: mysql+pymysql://asica:asica@db:3306/asica_test
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
     ports:
       - "127.0.0.1:8000:8000"
