@@ -1,7 +1,7 @@
 # Author: Ramsey Njema <rnjema@andrew.cmu.edu>
 """Application settings loaded from the environment."""
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     database_url_test: str | None = None
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     jwt_secret: SecretStr | None = None
-    jwt_expires_minutes: int = 60
+    jwt_expires_minutes: int = Field(default=60, gt=0)
     r2_account_id: str | None = None
     r2_access_key_id: SecretStr | None = None
     r2_secret_access_key: SecretStr | None = None
