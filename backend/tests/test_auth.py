@@ -10,9 +10,10 @@ from uuid import uuid4
 
 import jwt
 import pytest
+from botocore.exceptions import ClientError
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import Engine, delete, update
+from sqlalchemy import Engine, delete, text, update
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -23,6 +24,7 @@ from app.main import create_app
 from app.models.login_attempt import LoginAttempt
 from app.models.user import User
 from app.services.auth import password_hasher
+from app.services.r2 import get_r2
 
 SECRET = "test-only-signing-key-not-for-production-12345"
 PASSWORD = "a secure test password"
@@ -235,6 +237,213 @@ def test_missing_signing_secret_does_not_issue_token(
     make_user(db, "admin@example.com", "admin")
     client.app.state.settings.jwt_secret = None
     assert login(client, "admin@example.com").status_code == 503
+
+
+def test_media_upload_registration_and_deletion(
+    auth_context: tuple[TestClient, Session],
+) -> None:
+    client, db = auth_context
+    admin = make_user(db, "media-admin@example.com", "admin")
+    editor = make_user(db, "media-editor@example.com", "editor")
+    admin_token = login(client, admin.email).json()["access_token"]
+    editor_token = login(client, editor.email).json()["access_token"]
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    editor_headers = {"Authorization": f"Bearer {editor_token}"}
+
+    class FakeStorage:
+        deleted: list[str] = []
+
+        def presign_put(self, key: str, content_type: str) -> str:
+            return "https://example.test/upload"
+
+        def public_url(self, key: str) -> str:
+            return "https://example.test/" + key
+
+        def head(self, key: str) -> dict:
+            return {"ContentType": "image/png", "ContentLength": 10, "ETag": '"test"'}
+
+        def publish(self, key: str, etag: str, content_type: str) -> None:
+            assert etag == '"test"'
+            assert content_type == "image/png"
+
+        def delete(self, key: str) -> None:
+            self.deleted.append(key)
+
+    storage = FakeStorage()
+    client.app.dependency_overrides[get_r2] = lambda: storage
+    presign = client.post(
+        "/api/v1/admin/media/presign",
+        headers=editor_headers,
+        json={"filename": "image.png", "content_type": "image/png", "size": 10},
+    )
+    assert presign.status_code == 200
+    key = presign.json()["key"]
+    assert (
+        client.post(
+            "/api/v1/admin/media", headers=editor_headers, json={"key": key}
+        ).status_code
+        == 422
+    )
+    created = client.post(
+        "/api/v1/admin/media",
+        headers=editor_headers,
+        json={"key": key, "alt_text": "An image"},
+    )
+    assert created.status_code == 201
+    assert (
+        client.post(
+            "/api/v1/admin/media",
+            headers=editor_headers,
+            json={"key": key, "alt_text": "An image"},
+        ).status_code
+        == 409
+    )
+    media_id = created.json()["id"]
+    assert created.json()["uploaded_by_id"] == editor.id
+    assert (
+        client.get("/api/v1/admin/media", headers=editor_headers).json()["total"] == 1
+    )
+    assert (
+        client.patch(
+            f"/api/v1/admin/media/{media_id}",
+            headers=editor_headers,
+            json={"alt_text": "Updated"},
+        ).json()["alt_text"]
+        == "Updated"
+    )
+    assert (
+        client.delete(
+            f"/api/v1/admin/media/{media_id}", headers=editor_headers
+        ).status_code
+        == 403
+    )
+    assert (
+        client.delete(
+            f"/api/v1/admin/media/{media_id}", headers=admin_headers
+        ).status_code
+        == 204
+    )
+    assert storage.deleted == [key]
+    for data in (
+        {"filename": "x", "content_type": "application/pdf", "size": 1},
+        {"filename": "x", "content_type": "image/png", "size": 5 * 1024 * 1024 + 1},
+    ):
+        assert (
+            client.post(
+                "/api/v1/admin/media/presign", headers=editor_headers, json=data
+            ).status_code
+            == 422
+        )
+
+
+def test_media_rejects_oversized_staged_object(
+    auth_context: tuple[TestClient, Session],
+) -> None:
+    client, db = auth_context
+    editor = make_user(db, "oversized@example.com", "editor")
+    token = login(client, editor.email).json()["access_token"]
+
+    class FakeStorage:
+        def head(self, key: str) -> dict:
+            return {"ContentType": "image/png", "ContentLength": 5 * 1024 * 1024 + 1}
+
+    client.app.dependency_overrides[get_r2] = lambda: FakeStorage()
+    response = client.post(
+        "/api/v1/admin/media",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"key": f"uploads/2026/12/{'a' * 32}.png", "alt_text": "Test"},
+    )
+    assert response.status_code == 422
+
+
+def test_changed_staged_object_is_not_registered(
+    auth_context: tuple[TestClient, Session],
+) -> None:
+    from app.models.media import Media
+
+    client, db = auth_context
+    editor = make_user(db, "changed@example.com", "editor")
+    token = login(client, editor.email).json()["access_token"]
+    key = f"uploads/2026/12/{'b' * 32}.png"
+
+    class FakeStorage:
+        def head(self, key: str) -> dict:
+            return {"ContentType": "image/png", "ContentLength": 10, "ETag": '"old"'}
+
+        def public_url(self, key: str) -> str:
+            return "https://example.test/" + key
+
+        def publish(self, key: str, etag: str, content_type: str) -> None:
+            raise ClientError(
+                {
+                    "Error": {"Code": "PreconditionFailed"},
+                    "ResponseMetadata": {"HTTPStatusCode": 412},
+                },
+                "CopyObject",
+            )
+
+    client.app.dependency_overrides[get_r2] = lambda: FakeStorage()
+    response = client.post(
+        "/api/v1/admin/media",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"key": key, "alt_text": "Test"},
+    )
+    assert response.status_code == 409
+    assert db.query(Media).filter(Media.key == key).first() is None
+
+
+@pytest.fixture
+def media_reference_table(db_engine: Engine) -> Iterator[None]:
+    with db_engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE TABLE test_media_reference ("
+                "id INT PRIMARY KEY, media_id BIGINT UNSIGNED, "
+                "FOREIGN KEY (media_id) REFERENCES media(id) ON DELETE SET NULL)"
+            )
+        )
+    try:
+        yield
+    finally:
+        with db_engine.begin() as connection:
+            connection.execute(text("DROP TABLE test_media_reference"))
+
+
+def test_referenced_media_is_not_deleted(
+    media_reference_table: None, auth_context: tuple[TestClient, Session]
+) -> None:
+    from app.models.media import Media
+
+    client, db = auth_context
+    admin = make_user(db, "reference-admin@example.com", "admin")
+    token = login(client, admin.email).json()["access_token"]
+    media = Media(
+        key="uploads/2026/12/" + "a" * 32 + ".png",
+        url="https://media.example.test/test.png",
+        content_type="image/png",
+        size_bytes=10,
+        alt_text="test",
+    )
+    db.add(media)
+    db.flush()
+    db.execute(
+        text("INSERT INTO test_media_reference (id, media_id) VALUES (1, :media_id)"),
+        {"media_id": media.id},
+    )
+    db.commit()
+    deleted = []
+
+    class FakeStorage:
+        def delete(self, key: str) -> None:
+            deleted.append(key)
+
+    client.app.dependency_overrides[get_r2] = lambda: FakeStorage()
+    result = client.delete(
+        f"/api/v1/admin/media/{media.id}",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert result.status_code == 409
+    assert deleted == []
 
 
 def rate_limit_key(email: str) -> bytes:

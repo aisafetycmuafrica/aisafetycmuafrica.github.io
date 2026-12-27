@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     r2_access_key_id: SecretStr | None = None
     r2_secret_access_key: SecretStr | None = None
     r2_bucket: str | None = None
+    r2_staging_bucket: str | None = None
     r2_public_base_url: str | None = None
     turnstile_secret_key: SecretStr | None = None
     resend_api_key: SecretStr | None = None
