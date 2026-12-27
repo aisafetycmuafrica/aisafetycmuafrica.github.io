@@ -3,10 +3,12 @@
 
 from collections.abc import Callable
 from typing import Annotated
+from uuid import UUID
 
 import jwt
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -40,19 +42,12 @@ def get_current_user(
             options={"require": ["sub", "exp", "iat"]},
         )
         subject = payload["sub"]
-        if (
-            not isinstance(subject, str)
-            or not subject.isascii()
-            or not subject.isdigit()
-            or len(subject) > 20
-        ):
+        if not isinstance(subject, str):
             raise unauthorized
-        user_id = int(subject)
-        if not 0 < user_id <= 2**64 - 1:
-            raise unauthorized
-    except jwt.InvalidTokenError as exc:
+        user_id = UUID(subject)
+    except (jwt.InvalidTokenError, ValueError) as exc:
         raise unauthorized from exc
-    user = db.get(User, user_id)
+    user = db.scalar(select(User).where(User.public_id == user_id))
     if user is None or not user.is_active:
         raise unauthorized
     return user

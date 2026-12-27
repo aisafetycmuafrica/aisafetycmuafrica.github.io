@@ -2,8 +2,9 @@
 """Administrator-only staff account management."""
 
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
@@ -14,11 +15,10 @@ from app.services.auth import password_hasher
 
 router = APIRouter(prefix="/admin/users", tags=["users"])
 Admin = Annotated[User, Depends(require_role("admin"))]
-UserId = Annotated[int, Path(ge=1, le=2**64 - 1)]
 
 
-def find_user(db: DbSession, user_id: int) -> User:
-    user = db.get(User, user_id)
+def find_user(db: DbSession, user_id: UUID) -> User:
+    user = db.scalar(select(User).where(User.public_id == user_id))
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
     return user
@@ -67,7 +67,7 @@ def create_user(data: UserCreate, admin: Admin, db: DbSession) -> User:
 
 
 @router.patch("/{user_id}", response_model=UserRead)
-def update_user(user_id: UserId, data: UserUpdate, admin: Admin, db: DbSession) -> User:
+def update_user(user_id: UUID, data: UserUpdate, admin: Admin, db: DbSession) -> User:
     user = find_user(db, user_id)
     changes = data.model_dump(exclude_unset=True)
     if any(value is None for value in changes.values()):
@@ -86,7 +86,7 @@ def update_user(user_id: UserId, data: UserUpdate, admin: Admin, db: DbSession) 
 
 
 @router.delete("/{user_id}", status_code=204)
-def deactivate_user(user_id: UserId, admin: Admin, db: DbSession) -> Response:
+def deactivate_user(user_id: UUID, admin: Admin, db: DbSession) -> Response:
     user = find_user(db, user_id)
     if user.id == admin.id:
         raise HTTPException(status_code=400, detail="Cannot deactivate yourself")

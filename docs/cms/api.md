@@ -7,7 +7,7 @@ The base URL is `/api/v1`. FastAPI serves interactive docs at `/docs` (Swagger) 
 - **JSON only.** Field names are `snake_case`. Datetimes are ISO-8601 in UTC (`2026-10-24T14:00:00Z`).
 - **Public endpoints** (`/api/v1/...`) are read-only (except contact submission), return only published content, and need no auth.
 - **Admin endpoints** (`/api/v1/admin/...`) need `Authorization: Bearer <jwt>` and return drafts too.
-- **Identifiers.** Public detail routes use the **slug**. Admin routes use the numeric **id**.
+- **Identifiers.** Public detail routes use the **slug**. Admin routes use the numeric **id**, except user routes, which use the user's public UUID.
 - **Updates.** `PATCH` is a partial update. `PUT` is used only for the singleton organization profile.
 - **Images.** Writes accept `*_media_id`. Reads embed `{ id, url, alt_text, width, height }`.
 
@@ -66,6 +66,10 @@ not expose internal details.
 
 User creation takes `email`, `full_name`, `password` and `role` (`admin` or
 `editor`); passwords must be 12–1024 characters and are never returned.
+User `id` values, user route IDs, JWT subjects and media `uploaded_by_id` values
+are UUIDs; internal integer user IDs are not API identifiers. Existing tokens
+issued with integer subjects stop working after this change; users must log in
+again. Clients using integer user IDs must update to use UUIDs.
 User listing uses the pagination format above. PATCH accepts `full_name`,
 `role` and `is_active`; DELETE deactivates rather than deletes. An admin cannot
 deactivate or demote their own account. A password change does not revoke

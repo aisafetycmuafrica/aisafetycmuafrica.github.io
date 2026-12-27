@@ -29,7 +29,7 @@ def login(data: LoginRequest, request: Request, db: DbSession) -> LoginResponse:
         raise HTTPException(status_code=401, detail="Invalid email or password")
     if not user.is_active:
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    token = create_access_token(user.id, request.app.state.settings)
+    token = create_access_token(user.public_id, request.app.state.settings)
     user.last_login_at = datetime.now(timezone.utc).replace(tzinfo=None)
     db.commit()
     db.refresh(user)

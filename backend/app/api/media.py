@@ -7,12 +7,11 @@ from typing import Annotated
 from uuid import uuid4
 
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import DbSession, require_role
-from app.api.users import UserId
 from app.models.media import Media
 from app.models.user import User
 from app.schemas.media import (
@@ -30,6 +29,7 @@ router = APIRouter(prefix="/admin/media", tags=["media"])
 Editor = Annotated[User, Depends(require_role("admin", "editor"))]
 Admin = Annotated[User, Depends(require_role("admin"))]
 Storage = Annotated[R2Service, Depends(get_r2)]
+MediaId = Annotated[int, Path(ge=1, le=2**64 - 1)]
 EXTENSIONS = {
     "image/jpeg": "jpg",
     "image/png": "png",
@@ -150,7 +150,7 @@ def list_media(
 
 @router.patch("/{media_id}", response_model=MediaRead)
 def update_media(
-    media_id: UserId, data: MediaUpdate, editor: Editor, db: DbSession
+    media_id: MediaId, data: MediaUpdate, editor: Editor, db: DbSession
 ) -> Media:
     media = db.get(Media, media_id)
     if media is None:
@@ -163,7 +163,7 @@ def update_media(
 
 @router.delete("/{media_id}", status_code=204)
 def delete_media(
-    media_id: UserId, admin: Admin, db: DbSession, storage: Storage
+    media_id: MediaId, admin: Admin, db: DbSession, storage: Storage
 ) -> Response:
     media = db.scalar(select(Media).where(Media.id == media_id).with_for_update())
     if media is None:

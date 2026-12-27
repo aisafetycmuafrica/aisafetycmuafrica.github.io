@@ -2,8 +2,9 @@
 """Staff accounts used for authenticated CMS access."""
 
 from datetime import datetime
+from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, Enum, String, text
+from sqlalchemy import Boolean, Enum, String, Uuid, text
 from sqlalchemy.dialects.mysql import DATETIME
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,6 +16,12 @@ class User(IdMixin, TimestampMixin, Base):
 
     __tablename__ = "users"
 
+    public_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True, native_uuid=False),
+        default=uuid4,
+        nullable=False,
+        unique=True,
+    )
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
