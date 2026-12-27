@@ -128,21 +128,24 @@ aisafetycmuafrica.github.io/
 
 ## Image uploads (Cloudflare R2)
 
-Vercel functions cap request bodies at **4.5 MB** and have no persistent disk, so uploads go straight to R2:
+Vercel functions cap request bodies at **4.5 MB** and have no persistent disk, so uploads go directly to a private R2 staging bucket:
 
 1. The admin UI calls `POST /api/v1/admin/media/presign` with `{ filename, content_type, size }`.
 2. The API validates the request:
    - type is one of `image/jpeg`, `image/png`, `image/webp`, `image/svg+xml`, `image/gif`
    - size is at most 5 MB
 3. The API builds a key like `uploads/2026/11/<uuid>.<ext>` and returns `{ upload_url, key, public_url }`. `upload_url` is a presigned PUT URL valid for 5 min.
-4. The browser `PUT`s the file to `upload_url`.
-5. The admin UI calls `POST /api/v1/admin/media` with `{ key, alt_text, width, height }`. The API checks the object exists with a `HEAD` request and stores a `media` row.
+4. The browser `PUT`s the file to `upload_url`, with the signed `Content-Type`.
+5. The admin UI calls `POST /api/v1/admin/media` with `{ key, alt_text, width, height }`. The API checks the staged object with `HEAD`, rejects unsupported types and objects over 5 MiB, and copies it conditionally to the separate public bucket before storing a `media` row. The presigned URL can be reused until expiry, but cannot modify the published copy.
 6. Content tables reference images by `media_id`. Public responses include the resolved `url`.
 
 **R2 setup:**
-- Make the bucket public through an `r2.dev` URL or a custom domain such as `media.<domain>`.
-- Add a CORS rule on the bucket that allows `PUT` from the frontend origins.
+- Create separate private staging and public media buckets; set `R2_STAGING_BUCKET` and `R2_BUCKET` respectively. The R2 token needs access to both.
+- Expose the public bucket through a separate media domain, not the application origin. SVG is accepted and can contain active content; only trusted staff should upload files, and SVG must not be served on the application origin.
+- Add a staging-bucket CORS rule allowing `PUT` and the `Content-Type` header from the frontend origins.
+- Configure a staging-bucket lifecycle rule to expire abandoned uploads. PUT URLs do not enforce the 5 MiB limit on incoming staging objects; the limit is enforced before publishing.
 - Use the `boto3` S3 client with `endpoint_url=https://<account_id>.r2.cloudflarestorage.com`.
+- R2 operations and MySQL transactions are not atomic together. A database failure after a successful copy or deletion can leave an orphaned public object or a missing object; operators must reconcile such failures.
 
 ## Hosting constraints
 

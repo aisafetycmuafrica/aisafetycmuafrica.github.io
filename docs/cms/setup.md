@@ -91,6 +91,11 @@ docker compose exec backend python -m app.cli create-admin --email admin@example
 
 The command prompts for a password and confirmation.
 
+Media uploads additionally require separate R2 public and private staging buckets
+and the R2 variables in `backend/.env.example`. The token must have object access
+to both buckets. Configure staging CORS and expiry as described in
+[architecture.md](architecture.md#image-uploads-cloudflare-r2).
+
 In one terminal:
 
 ```bash

@@ -94,6 +94,13 @@ traffic and account lockout attempts.
 | PATCH | `/admin/media/{id}` | editor | update `alt_text` |
 | DELETE | `/admin/media/{id}` | admin | `409` if referenced |
 
+Uploads go to a private staging bucket. Registration checks the staged object's
+reported type and actual size (up to 5 MiB), then conditionally copies it to the
+public bucket; the upload URL remains usable only for staging until it expires.
+Content type is metadata, not content inspection. Staging objects may exceed the
+declared size and need a bucket lifecycle rule. A separate media origin is
+required when accepting SVG.
+
 ## Organization profile
 
 | Method | Path | Role | Description |

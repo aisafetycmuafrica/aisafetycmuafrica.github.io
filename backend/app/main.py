@@ -13,7 +13,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import auth, users
+from app.api import auth, media, users
 from app.core.config import Settings
 from app.core.db import engine
 
@@ -122,6 +122,7 @@ def create_app() -> FastAPI:
     app.include_router(router)
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
+    app.include_router(media.router, prefix="/api/v1")
     return app
 
 
