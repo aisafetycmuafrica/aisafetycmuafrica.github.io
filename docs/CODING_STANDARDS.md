@@ -213,6 +213,31 @@ Two submissions from the same address at once could both pass the
 read-only rate-limit check. The lock serializes them.
 ```
 
+### Milestone and release tags
+
+- Maintainers tag completed milestones and releases, not every PR. Tags identify
+  reviewed commits on `main`; they do not themselves deploy or change the live site.
+- Use annotated tags named `vMAJOR.MINOR.PATCH`. `v0.1.0` marks the M0 CMS
+  foundations, not the production cutover.
+- While pre-1.0, use a patch increment for compatible fixes and a minor increment
+  for new milestones or breaking changes. Agree on `v1.0.0` when the team considers
+  the product stable. Prereleases can use a suffix such as `-rc.1`.
+- Before tagging, confirm the milestone's issues are closed, their PRs merged,
+  required checks passed, and the intended commit is on `main`. Coordinate the
+  version with the team and have an authorized maintainer create and push the tag.
+  For example:
+
+  ```bash
+  git fetch origin main --tags
+  git log -1 origin/main
+  git tag -a v0.2.0 origin/main -m "Describe the completed milestone"
+  git push origin refs/tags/v0.2.0
+  ```
+
+- Announce the tag and its scope to the team. Never silently move or overwrite a
+  published tag; coordinate a new tag if a correction is needed. A Git tag does
+  not automatically update package versions or create a GitHub Release.
+
 ### Pull requests
 
 - Reference an issue: `Closes #n` in the description
