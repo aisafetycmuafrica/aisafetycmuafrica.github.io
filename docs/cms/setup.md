@@ -1,8 +1,8 @@
 # Local Development Setup
 
-The current M0 bootstrap provides a React/Vite frontend, a FastAPI health
-endpoint, a MySQL database, and an Alembic migration baseline. The admin
-interface, application modules and production deployment are still planned; see
+The current M0 bootstrap provides a React/Vite frontend shell, a FastAPI API,
+a MySQL database, and Alembic migrations. The admin interface, application
+modules and production deployment are still planned; see
 [roadmap.md](roadmap.md).
 
 ## Docker development
@@ -60,6 +60,8 @@ docker compose exec backend sh -c 'DATABASE_URL="$DATABASE_URL_TEST" alembic upg
 docker compose exec backend pytest
 docker compose exec backend ruff check app tests
 docker compose exec frontend npm run lint
+docker compose exec frontend npm run format:check
+docker compose exec frontend npm run typecheck
 docker compose exec frontend npm test -- --coverage
 docker compose exec frontend npm run build
 ```
@@ -118,6 +120,11 @@ The frontend defaults to `/api/v1` and proxies `/api` to
 `http://127.0.0.1:8000`. Copy `frontend/.env.example` to `frontend/.env` to
 override those values. `VITE_API_URL` is exposed in the browser and must not
 contain secrets. Production API URLs and deployment are not yet configured.
+The frontend routes currently show placeholders; the legacy site remains live
+until cutover. To check a production build and deep links locally, run
+`npm run build && npm run preview` from `frontend/`. The build also includes a
+GitHub Pages `404.html` redirect that restores deep-link paths, queries and
+fragments.
 
 ## Legacy static site
 

@@ -3,7 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ASICA CMS</title>
+    <title>ASICA</title>
+    <meta name="description" content="ASICA brings together researchers, engineers, and policy thinkers to close the gap between AI capability and our ability to evaluate, align, and govern it." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg" />
+    <link rel="icon" type="image/x-icon" href="/assets/img/favicon.ico" />
+    <link rel="apple-touch-icon" href="/assets/img/icon-180.png" />
+    <script>
+      const params = new URLSearchParams(location.search);
+      const destination = params.get('__spa_path');
+      if (
+        destination &&
+        destination.startsWith('/') &&
+        !destination.startsWith('//') &&
+        new URL(destination, location.origin).origin === location.origin
+      ) {
+        history.replaceState(null, '', destination);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

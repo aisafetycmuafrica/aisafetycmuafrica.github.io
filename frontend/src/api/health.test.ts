@@ -13,7 +13,10 @@ describe('checkHealth', () => {
     vi.stubGlobal('fetch', fetch);
     const signal = new AbortController().signal;
     await expect(checkHealth(signal)).resolves.toBeUndefined();
-    expect(fetch).toHaveBeenCalledWith('/api/v1/health', { signal });
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/v1/health',
+      expect.objectContaining({ signal, headers: expect.any(Headers) }),
+    );
   });
 
   it('reports an unsuccessful HTTP response', async () => {
