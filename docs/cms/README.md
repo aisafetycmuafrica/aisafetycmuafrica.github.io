@@ -1,5 +1,8 @@
 # ASICA CMS: Migration Guide
 
+[![Backend CI](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/actions/workflows/backend.yml)
+[![Frontend CI](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/aisafetycmuafrica/aisafetycmuafrica.github.io/actions/workflows/frontend.yml)
+
 This folder is the source of truth for moving the ASICA website from hand-edited static HTML to a small **content management system (CMS)**. The core team will then be able to update the organization profile, events, blog, contact messages and projects from an admin dashboard. No HTML editing needed.
 
 > **Status:** Foundations in progress. A development bootstrap and Docker wiring
