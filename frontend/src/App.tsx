@@ -1,26 +1,22 @@
 // Author: Ramsey Njema <rnjema@andrew.cmu.edu>
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Route, Routes, useParams } from 'react-router-dom';
+import { AdminApp } from './admin/AdminApp';
 import { checkHealth } from './api/health';
 import { Footer } from './components/Footer';
 import { Nav } from './components/Nav';
 import { ScrollToTop } from './components/ScrollToTop';
 
 function Home() {
-  const [status, setStatus] = useState('Checking API connection...');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    checkHealth(controller.signal)
-      .then(() => setStatus('API and database are connected.'))
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
-          setStatus(`API connection failed: ${message}`);
-        }
-      });
-    return () => controller.abort();
-  }, []);
+  const health = useQuery({
+    queryKey: ['health'],
+    queryFn: ({ signal }) => checkHealth(signal).then(() => true),
+    // Check afresh on every visit rather than showing a cached result.
+    gcTime: 0,
+  });
+  let status = 'Checking API connection...';
+  if (health.isSuccess) status = 'API and database are connected.';
+  if (health.isError) status = `API connection failed: ${health.error.message}`;
 
   return (
     <section className="section">
@@ -45,7 +41,7 @@ function Placeholder({ title }: { title: string }) {
   );
 }
 
-export default function App() {
+function PublicApp() {
   return (
     <>
       <Nav />
@@ -63,7 +59,6 @@ export default function App() {
           <Route path="/projects" element={<Placeholder title="Projects" />} />
           <Route path="/projects/:slug" element={<Placeholder title="Project" />} />
           <Route path="/contact" element={<Placeholder title="Contact" />} />
-          <Route path="/admin/*" element={<Placeholder title="Administration" />} />
           <Route path="*" element={<Placeholder title="Page not found" />} />
         </Routes>
         <section className="section section--dark" id="join">
@@ -94,5 +89,14 @@ export default function App() {
       <Footer />
       <ScrollToTop />
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/admin/*" element={<AdminApp />} />
+      <Route path="*" element={<PublicApp />} />
+    </Routes>
   );
 }

@@ -1,12 +1,26 @@
 // Author: Ramsey Njema <rnjema@andrew.cmu.edu>
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import {
+  cleanup,
+  fireEvent,
+  render as baseRender,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createQueryClient } from './api/queryClient';
 import App from './App';
 import { checkHealth } from './api/health';
 
 vi.mock('./api/health', () => ({ checkHealth: vi.fn() }));
 const mockHealth = vi.mocked(checkHealth);
+
+function render(ui: ReactElement) {
+  return baseRender(<QueryClientProvider client={createQueryClient()}>{ui}</QueryClientProvider>);
+}
 
 beforeEach(() => mockHealth.mockResolvedValue(undefined));
 
@@ -65,7 +79,6 @@ describe('App', () => {
     ['/projects', 'Projects'],
     ['/projects/example', 'Project'],
     ['/contact', 'Contact'],
-    ['/admin/example', 'Administration'],
   ])('renders the %s placeholder', (path, title) => {
     render(
       <MemoryRouter initialEntries={[path]}>
