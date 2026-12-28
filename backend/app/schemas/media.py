@@ -3,6 +3,7 @@
 
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -48,7 +49,7 @@ class MediaRead(BaseModel):
     width: int | None
     height: int | None
     alt_text: str
-    uploaded_by_id: int | None
+    uploaded_by_id: UUID | None = Field(validation_alias="uploaded_by_public_id")
     created_at: datetime
     updated_at: datetime
 

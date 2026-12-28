@@ -1,11 +1,14 @@
 # Author: Ramsey Njema <rnjema@andrew.cmu.edu>
 """Media library records."""
 
+from uuid import UUID
+
 from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.dialects.mysql import BIGINT
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, IdMixin, TimestampMixin
+from app.models.user import User
 
 
 class Media(IdMixin, TimestampMixin, Base):
@@ -23,3 +26,8 @@ class Media(IdMixin, TimestampMixin, Base):
     uploaded_by_id: Mapped[int | None] = mapped_column(
         BIGINT(unsigned=True), ForeignKey("users.id", ondelete="SET NULL")
     )
+    uploader: Mapped[User | None] = relationship(lazy="selectin")
+
+    @property
+    def uploaded_by_public_id(self) -> UUID | None:
+        return self.uploader.public_id if self.uploader is not None else None

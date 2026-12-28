@@ -20,6 +20,7 @@ Monorepo, backend & frontend skeletons, DB, auth, media uploads, CI, admin shell
 | #6 | Frontend skeleton: Vite + React + TS, router, ported styles, layout | frontend | #1 |
 | #7 | Admin shell: login, protected routes, layout, reusable form & upload components | admin | #6, #4, #5 |
 | #8 | CI: backend and frontend checks on pull requests | infra | #2, #6 |
+| #46 | Public UUIDs for staff users | backend | #4, #5 |
 
 ## M1 Org Profile
 

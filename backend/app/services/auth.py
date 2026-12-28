@@ -2,6 +2,7 @@
 """Password verification and signed access tokens."""
 
 from datetime import datetime, timedelta, timezone
+from uuid import UUID
 
 import jwt
 from fastapi import HTTPException
@@ -18,7 +19,7 @@ def secret_value(settings: Settings) -> str:
     return settings.jwt_secret.get_secret_value()
 
 
-def create_access_token(user_id: int, settings: Settings) -> str:
+def create_access_token(user_id: UUID, settings: Settings) -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode(
         {

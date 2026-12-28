@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from hmac import digest
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import jwt
 import pytest
@@ -73,13 +73,17 @@ def login(client: TestClient, email: str, password: str = PASSWORD):
 
 def test_login_me_and_change_password(auth_context: tuple[TestClient, Session]) -> None:
     client, db = auth_context
-    make_user(db, "editor@example.com", "editor")
+    user = make_user(db, "editor@example.com", "editor")
     response = login(client, "editor@example.com")
     assert response.status_code == 200
     body = response.json()
     assert body["expires_in"] == 3600
     assert body["token_type"] == "bearer"
     assert "password" not in str(body)
+    assert UUID(body["user"]["id"]) == user.public_id
+    assert jwt.decode(body["access_token"], SECRET, algorithms=["HS256"])["sub"] == str(
+        user.public_id
+    )
     headers = {"Authorization": f"Bearer {body['access_token']}"}
     assert (
         client.get("/api/v1/auth/me", headers=headers).json()["email"]
@@ -112,6 +116,7 @@ def test_invalid_inactive_and_expired_credentials(
 ) -> None:
     client, db = auth_context
     user = make_user(db, "inactive@example.com", "editor", active=False)
+    active_user = make_user(db, "active@example.com", "editor")
     assert login(client, user.email).status_code == 401
     assert login(client, user.email, "wrong").status_code == 401
     assert login(client, "missing@example.com").status_code == 401
@@ -119,7 +124,7 @@ def test_invalid_inactive_and_expired_credentials(
     now = datetime.now(timezone.utc)
     token = jwt.encode(
         {
-            "sub": str(user.id),
+            "sub": str(user.public_id),
             "iat": now - timedelta(minutes=2),
             "exp": now - timedelta(minutes=1),
         },
@@ -129,6 +134,17 @@ def test_invalid_inactive_and_expired_credentials(
     assert (
         client.get(
             "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
+        ).status_code
+        == 401
+    )
+    old_token = jwt.encode(
+        {"sub": str(active_user.id), "iat": now, "exp": now + timedelta(minutes=1)},
+        SECRET,
+        algorithm="HS256",
+    )
+    assert (
+        client.get(
+            "/api/v1/auth/me", headers={"Authorization": f"Bearer {old_token}"}
         ).status_code
         == 401
     )
@@ -176,13 +192,15 @@ def test_admin_user_management_and_role_guard(
     assert response.status_code == 201
     assert "password" not in str(response.json())
     new_id = response.json()["id"]
+    assert UUID(new_id).version == 4
+    assert new_id not in {str(admin.public_id), str(editor.public_id)}
     assert (
         client.post("/api/v1/admin/users", headers=headers, json=payload).status_code
         == 409
     )
-    assert (
-        client.get("/api/v1/admin/users?limit=1", headers=headers).json()["total"] == 3
-    )
+    page = client.get("/api/v1/admin/users?limit=1", headers=headers).json()
+    assert page["total"] == 3
+    assert UUID(page["items"][0]["id"]) == admin.public_id
     assert (
         client.patch(
             f"/api/v1/admin/users/{new_id}", headers=headers, json={"role": "admin"}
@@ -190,12 +208,14 @@ def test_admin_user_management_and_role_guard(
         == "admin"
     )
     assert (
-        client.delete(f"/api/v1/admin/users/{admin.id}", headers=headers).status_code
+        client.delete(
+            f"/api/v1/admin/users/{admin.public_id}", headers=headers
+        ).status_code
         == 400
     )
     assert (
         client.patch(
-            f"/api/v1/admin/users/{admin.id}",
+            f"/api/v1/admin/users/{admin.public_id}",
             headers=headers,
             json={"role": "editor"},
         ).status_code
@@ -213,7 +233,9 @@ def test_admin_user_management_and_role_guard(
     )
     assert login(client, "new@example.com").status_code == 401
     assert (
-        client.delete(f"/api/v1/admin/users/{editor.id}", headers=headers).status_code
+        client.delete(
+            f"/api/v1/admin/users/{editor.public_id}", headers=headers
+        ).status_code
         == 204
     )
     assert (
@@ -224,9 +246,15 @@ def test_admin_user_management_and_role_guard(
     )
     assert (
         client.patch(
-            "/api/v1/admin/users/999999", headers=headers, json={"role": "editor"}
+            f"/api/v1/admin/users/{uuid4()}", headers=headers, json={"role": "editor"}
         ).status_code
         == 404
+    )
+    assert (
+        client.patch(
+            "/api/v1/admin/users/999999", headers=headers, json={"role": "editor"}
+        ).status_code
+        == 422
     )
 
 
@@ -299,10 +327,10 @@ def test_media_upload_registration_and_deletion(
         == 409
     )
     media_id = created.json()["id"]
-    assert created.json()["uploaded_by_id"] == editor.id
-    assert (
-        client.get("/api/v1/admin/media", headers=editor_headers).json()["total"] == 1
-    )
+    assert created.json()["uploaded_by_id"] == str(editor.public_id)
+    page = client.get("/api/v1/admin/media", headers=editor_headers).json()
+    assert page["total"] == 1
+    assert page["items"][0]["uploaded_by_id"] == str(editor.public_id)
     assert (
         client.patch(
             f"/api/v1/admin/media/{media_id}",
@@ -354,6 +382,35 @@ def test_media_rejects_oversized_staged_object(
         json={"key": f"uploads/2026/12/{'a' * 32}.png", "alt_text": "Test"},
     )
     assert response.status_code == 422
+
+
+def test_media_deleted_uploader_returns_null(
+    auth_context: tuple[TestClient, Session],
+) -> None:
+    from app.models.media import Media
+
+    client, db = auth_context
+    editor = make_user(db, "no-uploader@example.com", "editor")
+    uploader = make_user(db, "deleted-uploader@example.com", "editor")
+    media = Media(
+        key="uploads/2026/12/" + "c" * 32 + ".png",
+        url="https://media.example.test/test.png",
+        content_type="image/png",
+        size_bytes=10,
+        alt_text="test",
+        uploaded_by_id=uploader.id,
+    )
+    db.add(media)
+    db.commit()
+    db.delete(uploader)
+    db.commit()
+    db.expire_all()
+    token = login(client, editor.email).json()["access_token"]
+    response = client.get(
+        "/api/v1/admin/media", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 200
+    assert response.json()["items"][0]["uploaded_by_id"] is None
 
 
 def test_changed_staged_object_is_not_registered(

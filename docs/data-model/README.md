@@ -47,6 +47,7 @@ media  ◄── referenced by org logo, team photos, programs, events, speakers
 
 | Column | Type | Notes |
 |--------|------|-------|
+| `public_id` | `CHAR(32)` unique | UUIDv4; exposed as a hyphenated UUID instead of the internal ID |
 | `email` | `VARCHAR(255)` unique | login |
 | `full_name` | `VARCHAR(120)` | |
 | `password_hash` | `VARCHAR(255)` | argon2 |
@@ -65,6 +66,14 @@ media  ◄── referenced by org logo, team photos, programs, events, speakers
 | `width` / `height` | `INT` NULL | |
 | `alt_text` | `VARCHAR(255)` | required for accessibility |
 | `uploaded_by_id` | FK `users.id` NULL | |
+
+User foreign keys retain the internal integer ID. The media API exposes the
+uploader's public UUID as `uploaded_by_id`, or `null` if the user was removed.
+The user UUID migration requires an online database connection and coordinated
+deployment without concurrent writes to `users`. Back up the database first:
+MySQL DDL is not transactional, so an interrupted migration may need manual
+recovery. Downgrading removes the UUIDs; upgrading again generates new ones and
+invalidates existing public references and tokens.
 
 Deleting a media row also deletes the R2 object. If the media is still referenced, the API returns `409`.
 
