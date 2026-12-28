@@ -1,5 +1,13 @@
 // Author: Ramsey Njema <rnjema@andrew.cmu.edu>
 const apiUrl = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
+const unauthorizedListeners = new Set<(token: string) => void>();
+
+export function onUnauthorized(listener: (token: string) => void): () => void {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
+}
 
 export class ApiError extends Error {
   constructor(
@@ -23,6 +31,12 @@ export async function apiRequest(path: string, init: RequestInit = {}): Promise<
     ...init,
     headers,
   });
+  if (response.status === 401) {
+    const authorization = headers.get('Authorization');
+    if (authorization?.startsWith('Bearer ')) {
+      unauthorizedListeners.forEach((listener) => listener(authorization.slice(7)));
+    }
+  }
   if (response.status === 204) return null;
 
   let data: unknown;

@@ -1,7 +1,7 @@
 # Local Development Setup
 
 The current M0 bootstrap provides a React/Vite frontend shell, a FastAPI API,
-a MySQL database, and Alembic migrations. The admin interface, application
+a MySQL database, Alembic migrations, and an admin shell. The application
 modules and production deployment are still planned; see
 [roadmap.md](roadmap.md).
 
@@ -93,10 +93,21 @@ docker compose exec backend python -m app.cli create-admin --email admin@example
 
 The command prompts for a password and confirmation.
 
+With the frontend and API running, open `http://localhost:5173/admin/login`
+and sign in with that account. The admin shell includes a media library and
+user management; the remaining module pages are placeholders. Editors cannot
+access user management. Sign out from the admin top bar. The access token is
+kept in session storage for the current browser tab and cleared on sign-out.
+
 Media uploads additionally require separate R2 public and private staging buckets
 and the R2 variables in `backend/.env.example`. The token must have object access
 to both buckets. Configure staging CORS and expiry as described in
-[architecture.md](architecture.md#image-uploads-cloudflare-r2).
+[architecture.md](architecture.md#image-uploads-cloudflare-r2). For local
+uploads, the staging bucket CORS policy must allow `PUT` and the `Content-Type`
+header from the frontend origin, such as `http://localhost:5173`; add
+`http://127.0.0.1:5173` if using that origin too. Preserve any existing rules.
+Never put credentials or signed upload URLs in frontend environment variables,
+logs, or issue reports.
 
 In one terminal:
 
@@ -120,7 +131,7 @@ The frontend defaults to `/api/v1` and proxies `/api` to
 `http://127.0.0.1:8000`. Copy `frontend/.env.example` to `frontend/.env` to
 override those values. `VITE_API_URL` is exposed in the browser and must not
 contain secrets. Production API URLs and deployment are not yet configured.
-The frontend routes currently show placeholders; the legacy site remains live
+The public frontend routes currently show placeholders; the legacy site remains live
 until cutover. To check a production build and deep links locally, run
 `npm run build && npm run preview` from `frontend/`. The build also includes a
 GitHub Pages `404.html` redirect that restores deep-link paths, queries and

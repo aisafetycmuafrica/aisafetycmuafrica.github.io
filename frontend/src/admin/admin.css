@@ -1,0 +1,142 @@
+.admin-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  background: var(--paper-2);
+}
+.admin-sidebar {
+  background: var(--dark-bg);
+  color: #fff;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.admin-brand {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.admin-sidebar nav a {
+  padding: 0.5rem;
+  border-radius: 0.35rem;
+}
+.admin-sidebar nav a:hover,
+.admin-sidebar nav a.active {
+  background: #ffffff24;
+}
+.admin-main {
+  min-width: 0;
+}
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #fff;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--line);
+}
+.admin-content {
+  padding: 2rem;
+  max-width: 80rem;
+}
+.admin-login {
+  max-width: 28rem;
+  margin: 4rem auto;
+  padding: 2rem;
+}
+.admin-login h1,
+.admin-content h1 {
+  margin-bottom: 1rem;
+}
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+.admin-field label {
+  font-weight: 600;
+}
+.admin-field input,
+.admin-field select,
+.admin-field textarea {
+  font: inherit;
+  padding: 0.6rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.35rem;
+  max-width: 100%;
+}
+.admin-error {
+  color: #a00e27;
+  margin: 0;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.admin-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.admin-table th,
+.admin-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.admin-toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  background: var(--dark-bg);
+  color: #fff;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  z-index: 200;
+}
+.admin-preview {
+  max-width: 14rem;
+  max-height: 10rem;
+  object-fit: contain;
+}
+.admin-dialog {
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  max-width: 30rem;
+}
+.admin-dialog::backdrop {
+  background: #0009;
+}
+@media (max-width: 760px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+  .admin-sidebar nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .admin-sidebar {
+    gap: 0.5rem;
+  }
+  .admin-content {
+    padding: 1rem;
+  }
+  .admin-topbar {
+    padding: 1rem;
+  }
+}
