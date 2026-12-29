@@ -85,6 +85,13 @@ docs(cms): Document R2 upload flow
 
 The full rules (types, scopes, length, PR template, review and merge policy) are in [CODING_STANDARDS.md](../CODING_STANDARDS.md#git-and-pull-request-standards).
 
+### Milestone tags
+
+Maintainers tag completed milestones and releases on `main`. The first tag,
+`v0.1.0`, marks the M0 foundations; it is not a production launch. See the
+[tagging procedure](../CODING_STANDARDS.md#milestone-and-release-tags) for
+versioning and publishing a tag.
+
 ### Labels
 
 | Label | Meaning |
