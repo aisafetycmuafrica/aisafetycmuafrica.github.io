@@ -119,6 +119,22 @@ required when accepting SVG.
 | GET | `/programs/{slug}` | public | |
 | GET / POST | `/admin/programs` | editor | |
 | GET / PATCH / DELETE | `/admin/programs/{id}` | editor (DELETE: admin) | |
+| POST | `/admin/programs/{id}/publish` / `unpublish` | editor | |
+
+The migration seeds the singleton profile with the organization name and empty
+editable content. Profile `PUT` replaces all fields and the entire `social_links`
+array; links are ordered by `sort_order`, then ID. Reads embed the optional `logo`,
+`photo`, and `cover` media objects. Missing media IDs are rejected.
+
+The public team response is an object keyed by group, with visible members sorted
+by `sort_order`, then ID. The admin team and program lists use the standard
+pagination format. Reorder accepts an array of `{id, sort_order}` pairs and
+updates them atomically; duplicate or unknown IDs are rejected.
+
+Programs start as drafts. Publish sets `published_at` the first time and
+unpublish retains it. Generated slugs receive numeric suffixes on collision;
+an explicitly supplied duplicate slug returns `409`. Public program endpoints
+include only published entries, ordered by `sort_order`, then ID.
 
 ## Events
 

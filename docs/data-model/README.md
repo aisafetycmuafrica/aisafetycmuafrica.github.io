@@ -83,6 +83,9 @@ Deleting a media row also deletes the R2 object. If the media is still reference
 
 ### `organization_profile` (exactly one row, `id = 1`)
 
+The migration seeds the singleton with its name and empty editable content;
+an ID check prevents additional profile rows. The API does not expose deletion.
+
 | Column | Type | Notes |
 |--------|------|-------|
 | `name` | `VARCHAR(120)` | "ASICA" |
@@ -96,6 +99,9 @@ Deleting a media row also deletes the R2 object. If the media is still reference
 | `seo_description` | `VARCHAR(300)` | default meta description |
 
 ### `social_links`
+
+Each link belongs to the singleton through `organization_id`, with cascade
+deletion. The profile update replaces the full ordered link collection.
 
 | Column | Type | Notes |
 |--------|------|-------|

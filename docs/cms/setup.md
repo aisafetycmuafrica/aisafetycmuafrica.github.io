@@ -1,8 +1,9 @@
 # Local Development Setup
 
 The current M0 bootstrap provides a React/Vite frontend shell, a FastAPI API,
-a MySQL database, Alembic migrations, and an admin shell. The application
-modules and production deployment are still planned; see
+a MySQL database, Alembic migrations, an admin shell, and organization, team,
+and program APIs. Their frontend pages, the remaining modules, and production
+deployment are still planned; see
 [roadmap.md](roadmap.md).
 
 ## Docker development
@@ -98,6 +99,9 @@ and sign in with that account. The admin shell includes a media library and
 user management; the remaining module pages are placeholders. Editors cannot
 access user management. Sign out from the admin top bar. The access token is
 kept in session storage for the current browser tab and cleared on sign-out.
+The organization migration seeds a profile with its name and otherwise empty
+content; an administrator can populate it through
+`PUT /api/v1/admin/organization` until its UI is built.
 
 Media uploads additionally require separate R2 public and private staging buckets
 and the R2 variables in `backend/.env.example`. The token must have object access
