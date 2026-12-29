@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.models.base import Base
 from app.models.login_attempt import LoginAttempt  # noqa: F401
 from app.models.media import Media  # noqa: F401
+from app.models.organization import OrganizationProfile, Program, SocialLink, TeamMember  # noqa: F401
 from app.models.user import User  # noqa: F401
 
 config = context.config
