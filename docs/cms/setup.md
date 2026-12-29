@@ -2,7 +2,7 @@
 
 The current M0 bootstrap provides a React/Vite frontend shell, a FastAPI API,
 a MySQL database, Alembic migrations, an admin shell, and organization, team,
-and program APIs. Their frontend pages, the remaining modules, and production
+and program APIs, and their admin pages. The remaining modules and production
 deployment are still planned; see
 [roadmap.md](roadmap.md).
 
@@ -96,12 +96,15 @@ The command prompts for a password and confirmation.
 
 With the frontend and API running, open `http://localhost:5173/admin/login`
 and sign in with that account. The admin shell includes a media library and
-user management; the remaining module pages are placeholders. Editors cannot
-access user management. Sign out from the admin top bar. The access token is
+user management, organization settings, team, and programs; the remaining module
+pages are placeholders. Only administrators can access organization settings
+and user management or delete team members and programs. Editors can manage
+team and program content. Sign out from the admin top bar. The access token is
 kept in session storage for the current browser tab and cleared on sign-out.
 The organization migration seeds a profile with its name and otherwise empty
-content; an administrator can populate it through
-`PUT /api/v1/admin/organization` until its UI is built.
+content; an administrator can populate it from the Organization page. Image
+uploads must finish before saving the associated record. Team reordering applies
+to the full list, including members outside the selected group.
 
 Media uploads additionally require separate R2 public and private staging buckets
 and the R2 variables in `backend/.env.example`. The token must have object access

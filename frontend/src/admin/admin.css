@@ -64,6 +64,9 @@
 .admin-field label {
   font-weight: 600;
 }
+.admin-content fieldset {
+  min-inline-size: 0;
+}
 .admin-field input,
 .admin-field select,
 .admin-field textarea {

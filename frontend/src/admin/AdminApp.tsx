@@ -4,7 +4,10 @@ import { AdminLayout } from './AdminLayout';
 import { AuthProvider } from './AuthProvider';
 import { LoginPage } from './LoginPage';
 import { MediaPage } from './MediaPage';
+import { OrganizationPage } from './OrganizationPage';
+import { ProgramsPage } from './ProgramsPage';
 import { RequireAuth } from './RequireAuth';
+import { TeamPage } from './TeamPage';
 import { ToastProvider } from './components/ToastProvider';
 import { UsersPage } from './UsersPage';
 import './admin.css';
@@ -27,15 +30,15 @@ export function AdminApp() {
           <Route element={<RequireAuth />}>
             <Route element={<AdminLayout />}>
               <Route index element={<Placeholder title="Dashboard" />} />
-              <Route path="organization" element={<Placeholder title="Organization" />} />
-              <Route path="team" element={<Placeholder title="Team" />} />
-              <Route path="programs" element={<Placeholder title="Programs" />} />
+              <Route path="team" element={<TeamPage />} />
+              <Route path="programs" element={<ProgramsPage />} />
               <Route path="events" element={<Placeholder title="Events" />} />
               <Route path="blog" element={<Placeholder title="Blog" />} />
               <Route path="projects" element={<Placeholder title="Projects" />} />
               <Route path="contact" element={<Placeholder title="Contact" />} />
               <Route path="media" element={<MediaPage />} />
               <Route element={<RequireAuth adminOnly />}>
+                <Route path="organization" element={<OrganizationPage />} />
                 <Route path="users" element={<UsersPage />} />
               </Route>
               <Route path="*" element={<Placeholder title="Page not found" />} />
