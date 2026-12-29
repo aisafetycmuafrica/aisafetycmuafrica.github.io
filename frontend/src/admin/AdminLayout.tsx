@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from './authContext';
 
 const links = [
-  ['Organization', '/admin/organization'],
   ['Team', '/admin/team'],
   ['Programs', '/admin/programs'],
   ['Events', '/admin/events'],
@@ -26,6 +25,9 @@ export function AdminLayout() {
           <NavLink to="/admin" end>
             Dashboard
           </NavLink>
+          {session.user.role === 'admin' && (
+            <NavLink to="/admin/organization">Organization</NavLink>
+          )}
           {links.map(([label, path]) => (
             <NavLink key={path} to={path}>
               {label}
