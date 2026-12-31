@@ -1,8 +1,13 @@
 // Author: Ramsey Njema <rnjema@andrew.cmu.edu>
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 export function ScrollToTop() {
   const [visible, setVisible] = useState(() => window.scrollY > 400);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [pathname, hash]);
   useEffect(() => {
     const update = () => setVisible(window.scrollY > 400);
     window.addEventListener('scroll', update, { passive: true });

@@ -2,7 +2,8 @@
 
 The current M0 bootstrap provides a React/Vite frontend shell, a FastAPI API,
 a MySQL database, Alembic migrations, an admin shell, and organization, team,
-and program APIs, and their admin pages. The remaining modules and production
+and program APIs, their admin pages, and public organization, team, and program
+pages. The remaining modules and production
 deployment are still planned; see
 [roadmap.md](roadmap.md).
 
@@ -138,11 +139,16 @@ The frontend defaults to `/api/v1` and proxies `/api` to
 `http://127.0.0.1:8000`. Copy `frontend/.env.example` to `frontend/.env` to
 override those values. `VITE_API_URL` is exposed in the browser and must not
 contain secrets. Production API URLs and deployment are not yet configured.
-The public frontend routes currently show placeholders; the legacy site remains live
+The public Home, About, Team, and program detail pages read from the API.
+Populate the profile and publish programs in the admin before previewing their
+content; only visible team members and published programs appear publicly.
+Other public module routes remain placeholders, and the legacy site remains live
 until cutover. To check a production build and deep links locally, run
 `npm run build && npm run preview` from `frontend/`. The build also includes a
 GitHub Pages `404.html` redirect that restores deep-link paths, queries and
 fragments.
+The [issue #11 home-page comparison](screenshots/issue11-home-comparison.png)
+shows the legacy page beside the React implementation using fixture API data.
 
 ## Legacy static site
 
