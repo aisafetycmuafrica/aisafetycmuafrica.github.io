@@ -1,19 +1,13 @@
 // Author: Ramsey Njema <rnjema@andrew.cmu.edu>
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-
-const programs = [
-  { slug: 'alignment-fundamentals', title: 'AI Alignment Fundamentals', tag: 'Fundamentals' },
-  { slug: 'research-fellowship', title: 'Research Fellowship', tag: 'Post-Fundamentals' },
-  { slug: 'research-scholars', title: 'Research Scholars', tag: 'Invite-only' },
-  { slug: 'seminar', title: 'AI Safety Seminar', tag: 'Ongoing' },
-  { slug: 'hackathon', title: 'Hackathon', tag: 'Once a semester' },
-];
+import { usePrograms } from '../api/publicContent';
 
 export function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdown = useRef<HTMLDetailsElement>(null);
   const mobileDropdown = useRef<HTMLDetailsElement>(null);
+  const programs = usePrograms();
 
   useEffect(() => {
     function closeDropdown(event: MouseEvent) {
@@ -58,6 +52,13 @@ export function Nav() {
         className={({ isActive }) => (isActive ? 'is-current' : '')}
       >
         Get Involved
+      </NavLink>
+      <NavLink
+        to="/team"
+        onClick={closeMenus}
+        className={({ isActive }) => (isActive ? 'is-current' : '')}
+      >
+        Team
       </NavLink>
       <NavLink
         to="/events"
@@ -105,10 +106,21 @@ export function Nav() {
                 Programs <span className="chev" />
               </summary>
               <div className="nav__dropdown-menu">
-                {programs.map((program) => (
-                  <Link key={program.slug} to={`/programs/${program.slug}`} onClick={closeMenus}>
+                {programs.isPending && <span role="status">Loading programs...</span>}
+                {programs.isError && (
+                  <button type="button" onClick={() => void programs.refetch()}>
+                    Couldn&apos;t load programs. Retry
+                  </button>
+                )}
+                {programs.data?.length === 0 && <span>No programs yet.</span>}
+                {programs.data?.map((program) => (
+                  <Link
+                    key={program.slug}
+                    to={`/programs/${encodeURIComponent(program.slug)}`}
+                    onClick={closeMenus}
+                  >
                     {program.title}
-                    <span className="menu-tag">{program.tag}</span>
+                    <span className="menu-tag">{program.level}</span>
                   </Link>
                 ))}
               </div>
@@ -141,8 +153,19 @@ export function Nav() {
         <details ref={mobileDropdown}>
           <summary>Programs</summary>
           <div>
-            {programs.map((program) => (
-              <Link key={program.slug} to={`/programs/${program.slug}`} onClick={closeMenus}>
+            {programs.isPending && <span role="status">Loading programs...</span>}
+            {programs.isError && (
+              <button type="button" onClick={() => void programs.refetch()}>
+                Couldn&apos;t load programs. Retry
+              </button>
+            )}
+            {programs.data?.length === 0 && <span>No programs yet.</span>}
+            {programs.data?.map((program) => (
+              <Link
+                key={program.slug}
+                to={`/programs/${encodeURIComponent(program.slug)}`}
+                onClick={closeMenus}
+              >
                 {program.title}
               </Link>
             ))}

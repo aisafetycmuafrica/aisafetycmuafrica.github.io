@@ -1,43 +1,27 @@
 // Author: Ramsey Njema <rnjema@andrew.cmu.edu>
-import { useQuery } from '@tanstack/react-query';
 import { Route, Routes, useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { AdminApp } from './admin/AdminApp';
-import { checkHealth } from './api/health';
+import { AboutPage, HomePage, NotFoundPage, ProgramPage, TeamPage } from './PublicPages';
 import { Footer } from './components/Footer';
 import { Nav } from './components/Nav';
 import { ScrollToTop } from './components/ScrollToTop';
 
-function Home() {
-  const health = useQuery({
-    queryKey: ['health'],
-    queryFn: ({ signal }) => checkHealth(signal).then(() => true),
-    // Check afresh on every visit rather than showing a cached result.
-    gcTime: 0,
-  });
-  let status = 'Checking API connection...';
-  if (health.isSuccess) status = 'API and database are connected.';
-  if (health.isError) status = `API connection failed: ${health.error.message}`;
-
-  return (
-    <section className="section">
-      <div className="section__inner">
-        <h1>ASICA CMS</h1>
-        <p>The new site is under development.</p>
-        <p role="status">{status}</p>
-      </div>
-    </section>
-  );
-}
-
 function Placeholder({ title }: { title: string }) {
   const { slug } = useParams();
   return (
-    <section className="section">
-      <div className="section__inner">
-        <h1>{title}</h1>
-        <p>{slug ? `Content for ${slug} is coming soon.` : 'This page is coming soon.'}</p>
-      </div>
-    </section>
+    <>
+      <Helmet>
+        <title>{slug ? `${title}: ${slug} | ASICA` : `${title} | ASICA`}</title>
+        <meta name="description" content={slug ? `${title}: ${slug}.` : `${title} at ASICA.`} />
+      </Helmet>
+      <section className="section">
+        <div className="section__inner">
+          <h1>{title}</h1>
+          <p>{slug ? `Content for ${slug} is coming soon.` : 'This page is coming soon.'}</p>
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -47,11 +31,11 @@ function PublicApp() {
       <Nav />
       <main>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<Placeholder title="About" />} />
-          <Route path="/team" element={<Placeholder title="Team" />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/team" element={<TeamPage />} />
           <Route path="/get-involved" element={<Placeholder title="Get involved" />} />
-          <Route path="/programs/:slug" element={<Placeholder title="Program" />} />
+          <Route path="/programs/:slug" element={<ProgramPage />} />
           <Route path="/events" element={<Placeholder title="Events" />} />
           <Route path="/events/:slug" element={<Placeholder title="Event" />} />
           <Route path="/blog" element={<Placeholder title="Blog" />} />
@@ -59,7 +43,7 @@ function PublicApp() {
           <Route path="/projects" element={<Placeholder title="Projects" />} />
           <Route path="/projects/:slug" element={<Placeholder title="Project" />} />
           <Route path="/contact" element={<Placeholder title="Contact" />} />
-          <Route path="*" element={<Placeholder title="Page not found" />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <section className="section section--dark" id="join">
           <div className="section__inner section__inner--split">
